@@ -23,7 +23,9 @@ interface SearchItem {
 
 const searchDataset: SearchItem[] = [
   { id: 'nav-home', title: 'Home', category: 'NAV', href: '#intro', icon: House },
+  { id: 'nav-about-page', title: 'About Page', subtitle: 'Dedicated About-r view', category: 'NAV', href: '/about', icon: User },
   { id: 'nav-about', title: 'About', category: 'NAV', href: '#profile', icon: User },
+  { id: 'nav-projects-page', title: 'Projects Page', subtitle: 'Dedicated project-r showcase', category: 'NAV', href: '/projects', icon: FolderSimple },
   { id: 'nav-projects', title: 'Projects', category: 'NAV', href: '#work', icon: FolderSimple },
   {
     id: 'nav-achievements',
@@ -49,6 +51,7 @@ const searchDataset: SearchItem[] = [
     href: '#profile',
     icon: Wrench,
   },
+  { id: 'nav-contact-page', title: 'Contact Page', subtitle: 'Dedicated Contact-r view', category: 'NAV', href: '/contact', icon: Envelope },
   { id: 'nav-contact', title: 'Contact', category: 'NAV', href: '#contact', icon: Envelope },
   {
     id: 'prj-unitrade',
@@ -125,6 +128,10 @@ export function CommandPalette() {
     setIsOpen(false);
     setQuery('');
     setSelectedIndex(0);
+    if (item.href.startsWith('/')) {
+      window.location.assign(item.href);
+      return;
+    }
     const target = document.querySelector(item.href);
     if (target) {
       target.scrollIntoView({ behavior: 'smooth' });
