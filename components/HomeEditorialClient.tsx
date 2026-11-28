@@ -43,22 +43,22 @@ interface AudioTrack {
 
 const FALLBACK_TRACKS: AudioTrack[] = [
   {
-    id: 'ytm-1',
+    id: 'sp-1',
     title: 'Nujabes — Feather',
     artist: 'Nujabes ft. Cise Starr & Akin',
-    url: 'https://music.youtube.com/search?q=Nujabes+Feather',
+    url: 'https://open.spotify.com/search/Nujabes%20Feather',
   },
   {
-    id: 'ytm-2',
+    id: 'sp-2',
     title: 'Midnight Pretenders',
     artist: 'Tomoko Aran',
-    url: 'https://music.youtube.com/search?q=Tomoko+Aran+Midnight+Pretenders',
+    url: 'https://open.spotify.com/search/Tomoko%20Aran%20Midnight%20Pretenders',
   },
   {
-    id: 'ytm-3',
+    id: 'sp-3',
     title: 'Plastic Love',
     artist: 'Mariya Takeuchi',
-    url: 'https://music.youtube.com/search?q=Mariya+Takeuchi+Plastic+Love',
+    url: 'https://open.spotify.com/search/Mariya%20Takeuchi%20Plastic%20Love',
   },
 ];
 
@@ -219,7 +219,7 @@ export function HomeEditorialClient() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const [tracks, setTracks] = useState<AudioTrack[]>(FALLBACK_TRACKS);
+  const [tracks] = useState<AudioTrack[]>(FALLBACK_TRACKS);
   const [trackIndex, setTrackIndex] = useState(0);
 
   const activeProject = projects[activeIndex] ?? projects[0];
@@ -264,47 +264,8 @@ export function HomeEditorialClient() {
     return () => controller.abort();
   }, []);
 
-  // Fetch YouTube Music public playlist if env vars are provided
-  useEffect(() => {
-    const apiKey = process.env.NEXT_PUBLIC_YOUTUBE_API_KEY;
-    const playlistId = process.env.NEXT_PUBLIC_YTMUSIC_PLAYLIST_ID;
-    if (!apiKey || !playlistId) return;
-
-    const controller = new AbortController();
-    const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=10&playlistId=${encodeURIComponent(
-      playlistId,
-    )}&key=${encodeURIComponent(apiKey)}`;
-
-    fetch(url, { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        const items = data?.items;
-        if (!Array.isArray(items) || items.length === 0) return;
-        const parsed: AudioTrack[] = items
-          .map((item: { snippet?: { title?: string; videoOwnerChannelTitle?: string; resourceId?: { videoId?: string } } }, i: number) => {
-            const snippet = item?.snippet;
-            const videoId = snippet?.resourceId?.videoId;
-            if (!snippet?.title || !videoId) return null;
-            return {
-              id: `ytm-${videoId}-${i}`,
-              title: snippet.title,
-              artist: (snippet.videoOwnerChannelTitle || 'YouTube Music').replace(/ - Topic$/, ''),
-              url: `https://music.youtube.com/watch?v=${encodeURIComponent(videoId)}`,
-            };
-          })
-          .filter((t: AudioTrack | null): t is AudioTrack => t !== null);
-
-        if (parsed.length > 0) {
-          setTracks(parsed);
-          setTrackIndex(0);
-        }
-      })
-      .catch(() => {
-        // Keep static fallback tracks
-      });
-
-    return () => controller.abort();
-  }, []);
+  // Optional Spotify playlist link override via NEXT_PUBLIC_SPOTIFY_PLAYLIST_URL
+  const spotifyPlaylistUrl = process.env.NEXT_PUBLIC_SPOTIFY_PLAYLIST_URL;
 
   // Infinite staggered kinetic gallery strip synced to gsap.ticker + LERP deceleration
   useEffect(() => {
@@ -652,9 +613,9 @@ export function HomeEditorialClient() {
         </div>
       </section>
 
-      {/* 6. Editorial Audio Strip (YouTube Music Favorite Playlist Widget) */}
+      {/* 6. Editorial Audio Strip (Spotify Favorite Playlist Widget) */}
       <section
-        aria-label="YouTube Music Editorial Audio Strip"
+        aria-label="Spotify Editorial Audio Strip"
         className="w-full border-t border-[rgba(17,17,17,0.14)] bg-[#F1F0EC] px-6 py-5 sm:px-10"
       >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -673,7 +634,7 @@ export function HomeEditorialClient() {
                 style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
               >
                 <Disc3 className="h-3 w-3 text-[#D9381E]" aria-hidden="true" />
-                <span>ON ROTATION — YOUTUBE MUSIC</span>
+                <span>ON ROTATION — SPOTIFY</span>
               </p>
               <p className="truncate text-sm font-bold text-[#111111]">
                 {activeTrack.title}{' '}
@@ -696,12 +657,12 @@ export function HomeEditorialClient() {
             </button>
 
             <a
-              href={activeTrack.url}
+              href={spotifyPlaylistUrl || activeTrack.url}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 border-b border-[#111111] pb-0.5 text-[#111111] transition-colors hover:border-[#D9381E] hover:text-[#D9381E]"
             >
-              <span>Listen</span>
+              <span>Listen on Spotify</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>

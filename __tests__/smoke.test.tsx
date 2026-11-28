@@ -25,7 +25,7 @@ describe('Smoke Test & Portfolio Rendering', () => {
     expect(screen.getByRole('heading', { level: 2, name: /selected works/i })).toBeInTheDocument();
     expect(screen.getAllByText(/sigma/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/cipher/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/on rotation — youtube music/i)).toBeInTheDocument();
+    expect(screen.getByText(/on rotation — spotify/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /next track/i })).toBeInTheDocument();
   });
 
