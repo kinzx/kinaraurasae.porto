@@ -6,6 +6,7 @@
   --color-paper: #f4f4f4;
   --color-muted: #9a9a9a;
   --color-ink: #111111;
+  --scroll-velocity: 0;
 }
 
 @theme inline {
@@ -38,4 +39,68 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   overflow-x: hidden;
+}
+
+.fluid-skew {
+  transform: skewY(clamp(-5deg, calc(var(--scroll-velocity, 0) * 0.25deg), 5deg));
+  transition: transform 0.12s ease-out;
+  will-change: transform;
+}
+
+.parallax-frame {
+  overflow: hidden;
+}
+
+.parallax-frame > img,
+.parallax-frame > span > img {
+  transform: translateY(clamp(-18px, calc(var(--scroll-velocity, 0) * -0.45px), 18px)) scale(1.06);
+  transition: transform 0.16s ease-out;
+  will-change: transform;
+}
+
+.about-convex {
+  display: inline-block;
+  transform-origin: center center;
+  transition:
+    scale 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.2s ease;
+  will-change: scale, transform;
+}
+
+.about-convex:hover {
+  scale: 1.24;
+  filter: brightness(1.18);
+}
+
+@keyframes eq-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom center;
+  animation: eq-pulse 0.9s ease-in-out infinite;
+}
+
+.eq-bar:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.eq-bar:nth-child(3) {
+  animation-delay: 0.45s;
+}
+
+.eq-bar:nth-child(4) {
+  animation-delay: 0.12s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq-bar {
+    animation: none;
+  }
 }
