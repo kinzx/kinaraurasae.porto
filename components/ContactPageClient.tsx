@@ -5,11 +5,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useLenis } from 'lenis/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight, Check, CheckCircle2 } from 'lucide-react';
+import { Check, CheckCircle2 } from 'lucide-react';
 import { PageLoadingOverlay } from '@/components/PageLoadingOverlay';
 import { DropleftMenu } from '@/components/DropleftMenu';
 import { BulgeContainer } from '@/components/BulgeContainer';
 import { TransitionLink } from '@/components/TransitionLink';
+import { SiteMicroFooter } from '@/components/SiteMicroFooter';
 import { scrambleElementText } from '@/lib/scrambleText';
 
 const TOPICS = ['WEB ENGINEERING', 'SECURITY / AUDIT', 'CREATIVE DEV', 'GENERAL'] as const;
@@ -182,7 +183,8 @@ export function ContactPageClient() {
       {/* Bottom dark architectural editorial workspace (60% form / 40% statue) */}
       <section
         id="contact-form"
-        className="w-full overflow-hidden bg-[#050505] px-6 pt-20 pb-12 sm:px-10 md:px-14 lg:pt-28"
+        style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}
+        className="w-full overflow-hidden bg-[#050505] px-6 pt-20 pb-12 font-sans sm:px-10 md:px-14 lg:pt-28"
       >
         <div className="mx-auto grid w-full max-w-[1320px] grid-cols-1 items-start gap-14 lg:grid-cols-12 lg:gap-16">
           {/* Left 60% (7 of 12 cols): Stark Architectural Form */}
@@ -191,7 +193,7 @@ export function ContactPageClient() {
               <span className="font-sans text-xs font-semibold tracking-wide text-white">
                 Gmail <span className="text-[#EF4444]">*</span>
               </span>
-              <span className="font-mono text-[11px] tracking-[0.16em] text-white/45 uppercase">
+              <span className="font-sans text-[11px] tracking-[0.16em] text-white/45 uppercase">
                 kinaraurasae@gmail.com
               </span>
             </div>
@@ -205,7 +207,7 @@ export function ContactPageClient() {
                     key={item}
                     type="button"
                     onClick={() => setTopic(item)}
-                    className={`font-mono text-[11px] tracking-[0.14em] uppercase transition-colors ${
+                    className={`font-sans text-[11px] tracking-[0.14em] uppercase transition-colors ${
                       active
                         ? 'font-bold text-white underline underline-offset-8'
                         : 'text-white/45 hover:text-white/85'
@@ -224,7 +226,7 @@ export function ContactPageClient() {
                 <div>
                   <label
                     htmlFor="contact-page-name"
-                    className="block font-mono text-[11px] tracking-[0.16em] text-white/55 uppercase"
+                    className="block font-sans text-[11px] tracking-[0.16em] text-white/55 uppercase"
                   >
                     NAME <span className="text-[#EF4444]">*</span>
                   </label>
@@ -242,7 +244,7 @@ export function ContactPageClient() {
                 <div>
                   <label
                     htmlFor="contact-page-email"
-                    className="block font-mono text-[11px] tracking-[0.16em] text-white/55 uppercase"
+                    className="block font-sans text-[11px] tracking-[0.16em] text-white/55 uppercase"
                   >
                     EMAIL <span className="text-[#EF4444]">*</span>
                   </label>
@@ -261,7 +263,7 @@ export function ContactPageClient() {
               <div>
                 <label
                   htmlFor="contact-page-brief"
-                  className="block font-mono text-[11px] tracking-[0.16em] text-white/55 uppercase"
+                  className="block font-sans text-[11px] tracking-[0.16em] text-white/55 uppercase"
                 >
                   PROJECT BRIEF
                 </label>
@@ -291,7 +293,7 @@ export function ContactPageClient() {
                 </button>
 
                 {sent && (
-                  <p className="inline-flex items-center gap-2 font-mono text-xs text-white/80">
+                  <p className="inline-flex items-center gap-2 font-sans text-xs text-white/80">
                     <CheckCircle2 className="h-4 w-4 text-white" />
                     Email client opened.
                   </p>
@@ -313,7 +315,7 @@ export function ContactPageClient() {
                 />
               </div>
             </BulgeContainer>
-            <div className="mt-4 flex items-center justify-between font-mono text-[11px] tracking-[0.16em] text-white/45 uppercase">
+            <div className="mt-4 flex items-center justify-between font-sans text-[11px] tracking-[0.16em] text-white/45 uppercase">
               <span>FIG. 04 &mdash; ARCHIVAL ARTIFACT</span>
               <span>YOGYAKARTA</span>
             </div>
@@ -321,35 +323,27 @@ export function ContactPageClient() {
         </div>
 
         {/* Architectural Utility Footer */}
-        <footer className="mx-auto mt-24 flex max-w-[1320px] flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-8 font-mono text-xs tracking-[0.14em] uppercase">
-          <button
-            type="button"
-            onClick={handleCopyEmail}
-            className="inline-flex items-center gap-2 text-white/75 transition-colors hover:text-white"
-          >
-            {copiedEmail && <Check className="h-3.5 w-3.5 text-white" />}
-            <span>{copiedEmail ? 'COPIED: KINARAURASAE@GMAIL.COM' : 'KINARAURASAE@GMAIL.COM'}</span>
-          </button>
-
-          <div className="flex items-center gap-6 text-white/65">
-            <a
-              href="https://github.com/kinzx"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 transition-colors hover:text-white"
+        <footer className="mx-auto mt-24 max-w-[1320px] border-t border-white/15 pt-8 font-sans text-xs tracking-[0.14em] uppercase">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              className="inline-flex items-center gap-2 text-white/75 transition-colors hover:text-white"
             >
-              <span>GITHUB</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
+              {copiedEmail && <Check className="h-3.5 w-3.5 text-white" />}
+              <span>{copiedEmail ? 'COPIED: KINARAURASAE@GMAIL.COM' : 'KINARAURASAE@GMAIL.COM'}</span>
+            </button>
 
             <button
               type="button"
               onClick={handleBackToTop}
-              className="inline-flex items-center gap-1 transition-colors hover:text-white"
+              className="inline-flex items-center gap-1 text-white/65 transition-colors hover:text-white"
             >
               <span>BACK TO TOP &uarr;</span>
             </button>
           </div>
+
+          <SiteMicroFooter variant="dark" className="mt-6 border-t border-white/10 pt-5" />
         </footer>
       </section>
     </main>

@@ -104,3 +104,11 @@ body {
     animation: none;
   }
 }
+
+@media (hover: hover) and (pointer: fine) {
+  *,
+  *::before,
+  *::after {
+    cursor: none !important;
+  }
+}

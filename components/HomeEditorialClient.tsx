@@ -4,11 +4,12 @@ import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight, Disc3, SkipForward, X } from 'lucide-react';
+import { ArrowUpRight, Disc3, SkipForward } from 'lucide-react';
 import { BulgeContainer } from '@/components/BulgeContainer';
 import { TransitionLink } from '@/components/TransitionLink';
+import { SiteMicroFooter } from '@/components/SiteMicroFooter';
+import { DropleftMenu } from '@/components/DropleftMenu';
 import { CommandPalette } from '@/components/CommandPalette';
-import { scrambleElementText } from '@/lib/scrambleText';
 
 interface CuratedProject {
   id: string;
@@ -43,22 +44,22 @@ interface AudioTrack {
 
 const FALLBACK_TRACKS: AudioTrack[] = [
   {
-    id: 'sp-1',
-    title: 'Nujabes — Feather',
-    artist: 'Nujabes ft. Cise Starr & Akin',
-    url: 'https://open.spotify.com/search/Nujabes%20Feather',
+    id: 'ytm-1',
+    title: 'On Rotation — Mix',
+    artist: 'YouTube Music',
+    url: 'https://music.youtube.com/watch?v=YlqcQ9MFHrg&list=RDAMVMYlqcQ9MFHrg',
   },
   {
-    id: 'sp-2',
+    id: 'ytm-2',
     title: 'Midnight Pretenders',
     artist: 'Tomoko Aran',
-    url: 'https://open.spotify.com/search/Tomoko%20Aran%20Midnight%20Pretenders',
+    url: 'https://music.youtube.com/search?q=Tomoko+Aran+Midnight+Pretenders',
   },
   {
-    id: 'sp-3',
+    id: 'ytm-3',
     title: 'Plastic Love',
     artist: 'Mariya Takeuchi',
-    url: 'https://open.spotify.com/search/Mariya%20Takeuchi%20Plastic%20Love',
+    url: 'https://music.youtube.com/search?q=Mariya+Takeuchi+Plastic+Love',
   },
 ];
 
@@ -193,23 +194,11 @@ const FRAME_HEIGHT_CLASS: Record<CuratedProject['frameHeight'], string> = {
   short: 'h-[28vh] sm:h-[34vh] w-[220px] sm:w-[290px]',
 };
 
-const NAV_DIRECTORY = [
-  { label: 'INDEX', href: '/', tag: '01' },
-  { label: 'LAB-SIGMA', href: 'https://sakoo.lab-sigma.web.id/', tag: '02', external: true },
-  { label: 'SECURITY', href: '/projects', tag: '03' },
-  { label: 'ABOUT', href: '/about', tag: '04' },
-  { label: 'CONTACT', href: '/contact', tag: '05' },
-];
-
 export function HomeEditorialClient() {
   const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const heroTitleRef = useRef<HTMLHeadingElement>(null);
   const heroMetaRef = useRef<HTMLDivElement>(null);
-
-  const curtainAccentRef = useRef<HTMLDivElement>(null);
-  const curtainPrimaryRef = useRef<HTMLDivElement>(null);
-  const overlayContentRef = useRef<HTMLDivElement>(null);
 
   const galleryHoveredRef = useRef(false);
   const speedRef = useRef(0.75);
@@ -217,7 +206,6 @@ export function HomeEditorialClient() {
 
   const [projects, setProjects] = useState<CuratedProject[]>(curatedProjects);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [menuOpen, setMenuOpen] = useState(false);
 
   const [tracks] = useState<AudioTrack[]>(FALLBACK_TRACKS);
   const [trackIndex, setTrackIndex] = useState(0);
@@ -264,8 +252,8 @@ export function HomeEditorialClient() {
     return () => controller.abort();
   }, []);
 
-  // Optional Spotify playlist link override via NEXT_PUBLIC_SPOTIFY_PLAYLIST_URL
-  const spotifyPlaylistUrl = process.env.NEXT_PUBLIC_SPOTIFY_PLAYLIST_URL;
+  // Optional YouTube Music playlist link override via NEXT_PUBLIC_YTMUSIC_URL
+  const ytMusicPlaylistUrl = process.env.NEXT_PUBLIC_YTMUSIC_URL;
 
   // Infinite staggered kinetic gallery strip synced to gsap.ticker + LERP deceleration
   useEffect(() => {
@@ -321,12 +309,12 @@ export function HomeEditorialClient() {
   // Auto-cycle every 5.5s when not hovered
   useEffect(() => {
     const timer = window.setInterval(() => {
-      if (!galleryHoveredRef.current && !menuOpen) {
+      if (!galleryHoveredRef.current) {
         setActiveIndex((prev) => (prev + 1) % projects.length);
       }
     }, 5500);
     return () => window.clearInterval(timer);
-  }, [menuOpen, projects.length]);
+  }, [projects.length]);
 
   // Masked slide-up transition whenever activeIndex changes
   useEffect(() => {
@@ -353,45 +341,6 @@ export function HomeEditorialClient() {
     );
   }, [activeIndex]);
 
-  // Fullscreen curtain overlay open/close timeline
-  const openMenuOverlay = () => {
-    setMenuOpen(true);
-    const accent = curtainAccentRef.current;
-    const primary = curtainPrimaryRef.current;
-    const content = overlayContentRef.current;
-    if (!accent || !primary || !content) return;
-
-    const tl = gsap.timeline();
-    gsap.set([accent, primary], { yPercent: 100 });
-    gsap.set(content, { autoAlpha: 0 });
-    tl.to(accent, { yPercent: 0, duration: 0.6, ease: 'power4.inOut' }, 0)
-      .to(primary, { yPercent: 0, duration: 0.65, ease: 'power4.inOut' }, 0.08)
-      .to(content, { autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, 0.4)
-      .fromTo(
-        content.querySelectorAll('.dir-item'),
-        { y: 28, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.45, stagger: 0.05, ease: 'power3.out' },
-        0.42,
-      );
-  };
-
-  const closeMenuOverlay = () => {
-    const accent = curtainAccentRef.current;
-    const primary = curtainPrimaryRef.current;
-    const content = overlayContentRef.current;
-    if (!accent || !primary || !content) {
-      setMenuOpen(false);
-      return;
-    }
-
-    const tl = gsap.timeline({
-      onComplete: () => setMenuOpen(false),
-    });
-    tl.to(content, { autoAlpha: 0, duration: 0.2, ease: 'power2.in' })
-      .to(primary, { yPercent: -100, duration: 0.55, ease: 'power4.inOut' }, 0.1)
-      .to(accent, { yPercent: -100, duration: 0.55, ease: 'power4.inOut' }, 0.18);
-  };
-
   const stripItems = [...projects, ...projects];
 
   return (
@@ -401,6 +350,7 @@ export function HomeEditorialClient() {
       style={{ fontFamily: 'var(--font-jakarta), Arial, sans-serif' }}
     >
       <CommandPalette />
+      <DropleftMenu />
       {/* 1. Top Minimal Bar */}
       <header className="flex w-full items-center justify-between border-b border-[rgba(17,17,17,0.14)] px-6 py-4 sm:px-10">
         <TransitionLink
@@ -419,10 +369,10 @@ export function HomeEditorialClient() {
         </TransitionLink>
 
         <div
-          className="inline-flex items-center gap-2.5 border border-[rgba(17,17,17,0.14)] bg-[#F1F0EC] px-3.5 py-1.5 text-[11px] tracking-[0.16em] text-[#5E5D58] uppercase"
-          style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
+          className="inline-flex items-center gap-2.5 border border-[#111111] bg-[#111111] px-4 py-2 font-sans text-[11px] font-bold tracking-[0.14em] text-[#F1F0EC] uppercase"
+          style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}
         >
-          <span className="h-2 w-2 rounded-full bg-[#D9381E]" aria-hidden="true" />
+          <span className="h-2 w-2 rounded-full bg-[#22C55E]" aria-hidden="true" />
           <span>YOGYAKARTA — AVAILABLE FOR COLLAB</span>
         </div>
       </header>
@@ -524,17 +474,6 @@ export function HomeEditorialClient() {
                 </TransitionLink>
               )}
             </div>
-
-            {/* Tactile black square menu button */}
-            <button
-              type="button"
-              onClick={openMenuOverlay}
-              aria-label="Open navigation directory"
-              className="flex h-14 w-14 shrink-0 flex-col items-center justify-center gap-2 bg-[#111111] transition-transform hover:scale-105 active:scale-95"
-            >
-              <span className="block h-[2px] w-6 bg-[#F1F0EC]" />
-              <span className="block h-[2px] w-6 bg-[#F1F0EC]" />
-            </button>
           </div>
         </div>
       </section>
@@ -613,9 +552,9 @@ export function HomeEditorialClient() {
         </div>
       </section>
 
-      {/* 6. Editorial Audio Strip (Spotify Favorite Playlist Widget) */}
+      {/* 6. Editorial Audio Strip (YouTube Music Favorite Widget) */}
       <section
-        aria-label="Spotify Editorial Audio Strip"
+        aria-label="YouTube Music Editorial Audio Strip"
         className="w-full border-t border-[rgba(17,17,17,0.14)] bg-[#F1F0EC] px-6 py-5 sm:px-10"
       >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -634,7 +573,7 @@ export function HomeEditorialClient() {
                 style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
               >
                 <Disc3 className="h-3 w-3 text-[#D9381E]" aria-hidden="true" />
-                <span>ON ROTATION — SPOTIFY</span>
+                <span>ON ROTATION — YOUTUBE MUSIC</span>
               </p>
               <p className="truncate text-sm font-bold text-[#111111]">
                 {activeTrack.title}{' '}
@@ -657,103 +596,21 @@ export function HomeEditorialClient() {
             </button>
 
             <a
-              href={spotifyPlaylistUrl || activeTrack.url}
+              href={ytMusicPlaylistUrl || activeTrack.url}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 border-b border-[#111111] pb-0.5 text-[#111111] transition-colors hover:border-[#D9381E] hover:text-[#D9381E]"
             >
-              <span>Listen on Spotify</span>
+              <span>Listen on YouTube Music</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
         </div>
+
+        <footer className="mt-12 border-t border-[rgba(17,17,17,0.14)] pt-6 pr-24 sm:pr-28">
+          <SiteMicroFooter variant="paper" />
+        </footer>
       </section>
-
-      {/* 4. Fullscreen Curtain & Character Scramble Navigation Overlay */}
-      {menuOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Site navigation directory"
-          className="fixed inset-0 z-[9990] overflow-hidden"
-        >
-          <div ref={curtainAccentRef} className="absolute inset-0 bg-[#D9381E]" />
-          <div ref={curtainPrimaryRef} className="absolute inset-0 bg-[#111111]" />
-
-          <div
-            ref={overlayContentRef}
-            className="relative z-10 flex h-full w-full flex-col justify-between px-6 py-6 text-[#F1F0EC] sm:px-10 sm:py-8"
-          >
-            <div className="flex items-center justify-between">
-              <Image
-                src="/asset/about/logo-r.png"
-                alt="Kinar Aurasae Logo-r"
-                width={40}
-                height={40}
-                className="h-9 w-9 object-contain sm:h-10 sm:w-10"
-              />
-              <button
-                type="button"
-                onClick={closeMenuOverlay}
-                aria-label="Close navigation directory"
-                className="flex h-12 w-12 items-center justify-center border border-[#F1F0EC]/25 text-[#F1F0EC] transition-colors hover:bg-[#F1F0EC] hover:text-[#111111]"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <nav aria-label="Full screen directory" className="my-auto flex flex-col gap-3">
-              {NAV_DIRECTORY.map((item) => {
-                const inner = (
-                  <div className="dir-item group flex items-baseline gap-6 border-b border-[#F1F0EC]/15 py-3">
-                    <span
-                      className="text-xs text-[#D9381E]"
-                      style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
-                    >
-                      {item.tag}
-                    </span>
-                    <span
-                      onMouseEnter={(e) => scrambleElementText(e.currentTarget, item.label)}
-                      className="text-4xl font-extrabold tracking-[-0.04em] uppercase transition-colors group-hover:text-[#D9381E] sm:text-7xl"
-                    >
-                      {item.label}
-                    </span>
-                  </div>
-                );
-
-                return item.external ? (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={closeMenuOverlay}
-                  >
-                    {inner}
-                  </a>
-                ) : (
-                  <TransitionLink
-                    key={item.label}
-                    href={item.href}
-                    transitionLabel={item.label}
-                    onClick={closeMenuOverlay}
-                  >
-                    {inner}
-                  </TransitionLink>
-                );
-              })}
-            </nav>
-
-            <div
-              className="flex flex-wrap items-center justify-between gap-4 text-[11px] tracking-[0.16em] text-[#F1F0EC]/60 uppercase"
-              style={{ fontFamily: 'var(--font-jetbrains-mono), monospace' }}
-            >
-              <span>YOGYAKARTA — 7.7677° S, 110.3328° E</span>
-              <span>&copy; 2026 KINAR AURASAE</span>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

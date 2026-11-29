@@ -10,6 +10,7 @@ import { DropleftMenu } from '@/components/DropleftMenu';
 import { BulgeMedia } from '@/components/BulgeMedia';
 import { BulgeContainer } from '@/components/BulgeContainer';
 import { TransitionLink } from '@/components/TransitionLink';
+import { SiteMicroFooter } from '@/components/SiteMicroFooter';
 import { scrambleElementText } from '@/lib/scrambleText';
 
 interface ExperienceItem {
@@ -760,78 +761,9 @@ export function AboutPageClient() {
               </span>
             </p>
           </div>
-
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-6">
-            <TransitionLink
-              href="/contact"
-              transitionLabel="CONTACT"
-              className="group inline-flex items-center gap-2 border-b-2 border-[#050505] pb-1 font-sans text-xl font-bold tracking-tight text-[#050505] transition-opacity hover:opacity-70 sm:text-2xl"
-            >
-              <span>Get in Touch</span>
-              <span
-                aria-hidden="true"
-                className="inline-block transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              >
-                &#10511;
-              </span>
-            </TransitionLink>
-
-            <TransitionLink
-              href="/projects"
-              transitionLabel="PROJEK"
-              className="group inline-flex items-center gap-2 rounded-full bg-[#050505] px-6 py-3 font-mono text-xs tracking-wider text-[#F9F488] uppercase transition-transform hover:scale-105"
-            >
-              <span>View all Projects</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </TransitionLink>
-          </div>
         </BulgeContainer>
 
-        {/* Bottom navy micro-bar matching reference */}
-        <div className="mt-16 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] font-semibold tracking-wider text-[#1E3A8A] uppercase">
-          <div className="flex flex-wrap items-center gap-3">
-            <span>&copy; 2026</span>
-            <span>-</span>
-            <span>KINAR AURASAE</span>
-            <span>|</span>
-            <TransitionLink href="/about" transitionLabel="ABOUT" className="hover:underline">
-              ABOUT
-            </TransitionLink>
-            <span>|</span>
-            <TransitionLink href="/projects" transitionLabel="PROJEK" className="hover:underline">
-              PROJECTS
-            </TransitionLink>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              href="https://www.linkedin.com/in/kinar-aurasae-a851b62aa/"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:underline"
-            >
-              LINKEDIN
-            </a>
-            <span>|</span>
-            <a
-              href="https://www.instagram.com/ka.sae_/"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:underline"
-            >
-              INSTAGRAM
-            </a>
-            <span>|</span>
-            <a
-              href="https://github.com/kinzx"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:underline"
-            >
-              GITHUB
-            </a>
-          </div>
-        </div>
+        <SiteMicroFooter variant="navy" className="mt-16 font-mono" />
       </footer>
     </main>
   );
