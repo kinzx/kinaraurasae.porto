@@ -4,6 +4,7 @@ import './globals.css';
 import { SmoothScrollProvider } from '@/components/SmoothScrollProvider';
 import { BulgeFilterProvider } from '@/components/BulgeFilterProvider';
 import { PageTransitionProvider } from '@/components/PageTransitionProvider';
+import { CustomCursor } from '@/components/CustomCursor';
 
 const instrumentSerif = Instrument_Serif({
   subsets: ['latin'],
@@ -40,6 +41,7 @@ export default function RootLayout({
       className={`h-full antialiased ${instrumentSerif.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
     >
       <body className="flex min-h-full flex-col selection:bg-white/20 selection:text-white">
+        <CustomCursor />
         <BulgeFilterProvider />
         <SmoothScrollProvider>
           <PageTransitionProvider>{children}</PageTransitionProvider>

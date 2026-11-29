@@ -4,11 +4,12 @@ import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import gsap from 'gsap';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ExternalLink, RotateCcw } from 'lucide-react';
 import { PageLoadingOverlay } from '@/components/PageLoadingOverlay';
 import { DropleftMenu } from '@/components/DropleftMenu';
 import { BulgeContainer } from '@/components/BulgeContainer';
 import { TransitionLink } from '@/components/TransitionLink';
+import { SiteMicroFooter } from '@/components/SiteMicroFooter';
 
 interface ShowcaseProject {
   id: string;
@@ -17,9 +18,16 @@ interface ShowcaseProject {
   description: string;
   image: string;
   tags: string[];
+  x: number;
+  y: number;
+  z: number;
+  sizeClass: string;
   primaryLink?: { label: string; href: string };
   secondaryLink?: { label: string; href: string };
 }
+
+const PAN_BOUNDS = { x: 560, y: 380 };
+const LERP_FACTOR = 0.08;
 
 const showcaseProjects: ShowcaseProject[] = [
   {
@@ -27,190 +35,346 @@ const showcaseProjects: ShowcaseProject[] = [
     title: "DON'T BLINK.",
     subtitle: 'Editorial Poster & Visual Direction',
     description:
-      'Eksplorasi tipografi ekspresif, kolase patung klasik, dan komposisi warna kontras tinggi (merah, hitam, putih) untuk identitas visual dan pengalaman web interaktif.',
+      'Eksplorasi tipografi ekspresif, kolase patung klasik, dan komposisi warna kontras tinggi (merah, hitam, putih) bertajuk "Angels are watching you" (03-04-2026).',
     image: '/asset/projects/dont-blink.png',
     tags: ['Art Direction', 'Poster Design', 'FigCraft'],
+    x: -40,
+    y: -30,
+    z: 220,
+    sizeClass: 'h-[270px] w-[210px] sm:h-[310px] sm:w-[240px]',
   },
   {
-    id: 'unitrade',
-    title: 'UNITRADE',
-    subtitle: 'Marketplace C2C Odoo 17',
+    id: 'hydrant-where',
+    title: 'HYDRANT.',
+    subtitle: 'Geo-Tagged Editorial Poster — 26.NOV.2026',
     description:
-      'UniTrade adalah marketplace C2C berbasis Odoo 17 untuk mahasiswa Yogyakarta. Platform ini membantu user terdaftar membeli produk, menyimpan wishlist, chat dengan seller, melakukan pembayaran, dan memberi review dengan verifikasi KTM.',
-    image: '/asset/Rectangle 73.png',
-    tags: ['Odoo 17', 'Python', 'PostgreSQL', 'Tailwind CSS'],
-    primaryLink: {
-      label: 'GitHub',
-      href: 'https://github.com/Rezkydesyafa/sakoo-finance-bot',
-    },
-    secondaryLink: {
-      label: 'Figma',
-      href: 'https://www.figma.com/design/WFxsRLUF5BBclmR8oauhpK/Kelompok-1-Teh-Poci-A1?node-id=1-2&t=oVmCRM0H8uK4pSSJ-1',
-    },
+      'Poster editorial berbasis foto cut-out hydrant merah di atas kanvas vermilion dengan koordinat Yogyakarta (-7.767775, 110.332884), stempel tanggal 26.NOV.2026, dan komposisi geometris kontras tinggi.',
+    image: '/asset/projects/hydrant-where.png',
+    tags: ['Poster Design', 'FigCraft', 'Visual Direction'],
+    x: 280,
+    y: -150,
+    z: 160,
+    sizeClass: 'h-[250px] w-[200px] sm:h-[290px] sm:w-[230px]',
   },
   {
-    id: 'teh-poci',
-    title: 'TEH POCI',
-    subtitle: 'Web UMKM & UI/UX Exploration',
+    id: 'hydrant-negative',
+    title: 'HYDRANT II.',
+    subtitle: 'Negative Space & Cutout Study — 26.NOV.2026',
     description:
-      'Eksplorasi antarmuka digital modern untuk UMKM Teh Poci. Mengedepankan visual segar, katalog produk interaktif, dan kemudahan navigasi bagi pelanggan lokal.',
-    image: '/asset/image 125.png',
-    tags: ['UI/UX', 'Figma', 'Next.js', 'Tailwind CSS'],
-    primaryLink: {
-      label: 'Figma',
-      href: 'https://www.figma.com/design/WFxsRLUF5BBclmR8oauhpK/Kelompok-1-Teh-Poci-A1?node-id=1-2&t=oVmCRM0H8uK4pSSJ-1',
-    },
+      'Versi ruang negatif dari seri HYDRANT: membalik figur hydrant menjadi siluet vermilion murni di atas latar rumput dan tekstur beton dengan koordinat Yogyakarta (-7.767775, 110.332884).',
+    image: '/asset/projects/hydrant-negative.png',
+    tags: ['Negative Space', 'Poster Design', 'FigCraft'],
+    x: -360,
+    y: -140,
+    z: 100,
+    sizeClass: 'h-[250px] w-[200px] sm:h-[280px] sm:w-[225px]',
   },
   {
-    id: 'sakoo',
-    title: 'SAKOO BOT',
-    subtitle: 'Personal Finance Assistant',
+    id: 'birds-perch',
+    title: 'PERCH.',
+    subtitle: 'Duality Cutout Poster — 26.NOV.2026',
     description:
-      'Personal finance assistant berbasis WhatsApp, Telegram, dan Web Dashboard. Terintegrasi dengan FastAPI, Celery, WAHA, PostgreSQL, Redis, dan Docker Compose.',
-    image: '/asset/image 148.png',
-    tags: ['FastAPI', 'Next.js', 'Docker', 'PostgreSQL'],
-    primaryLink: {
-      label: 'Live Demo',
-      href: 'https://sakoo.lab-sigma.web.id/',
-    },
-    secondaryLink: {
-      label: 'GitHub',
-      href: 'https://github.com/Rezkydesyafa/sakoo-finance-bot',
-    },
+      'Eksplorasi dualitas fotografi burung monokrom dan bidang vermilion melalui masking lingkaran berulang dan stempel tanggal 26.NOV.2026.',
+    image: '/asset/projects/birds-perch.png',
+    tags: ['Editorial', 'Masking Study', 'FigCraft'],
+    x: 340,
+    y: 150,
+    z: 185,
+    sizeClass: 'h-[225px] w-[225px] sm:h-[250px] sm:w-[250px]',
   },
   {
-    id: 'qr-maker',
-    title: 'QR-MAKER',
-    subtitle: 'Instant QR Code Generator',
+    id: 'botanical-terrace',
+    title: 'TERRACE.',
+    subtitle: 'Botanical Annotation Poster — 20.NOV.2026',
     description:
-      'Aplikasi web praktis untuk membuat QR Code secara instan dengan tema dark mode elegan, clean, dan fokus pada kecepatan alur kerja developer.',
-    image: '/asset/image 147.png',
-    tags: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Docker'],
-    primaryLink: {
-      label: 'GitHub',
-      href: 'https://github.com/kinzx/Qr-maker',
-    },
+      'Poster botani bernuansa kuning-hijau dengan anotasi twig, leaf, dan flower serta detail bunga kuning dalam bingkai garis merah dan label Jepang.',
+    image: '/asset/projects/botanical-terrace.png',
+    tags: ['Botanical', 'Poster Design', 'FigCraft'],
+    x: -310,
+    y: 170,
+    z: 140,
+    sizeClass: 'h-[235px] w-[195px] sm:h-[270px] sm:w-[220px]',
+  },
+  {
+    id: 'nocturnal-symphony',
+    title: 'NOCTURNAL.',
+    subtitle: 'Color-Blocked Editorial Collage — Aug 2026',
+    description:
+      'Komposisi kolase editorial yang memadukan patung bersayap klasik, tipografi naratif nokturnal, dan blok warna kontras tinggi dalam grid geometris modern.',
+    image: '/asset/image 150.png',
+    tags: ['Editorial Collage', 'Color Blocking', 'Typography'],
+    x: 110,
+    y: 230,
+    z: 70,
+    sizeClass: 'h-[210px] w-[210px] sm:h-[240px] sm:w-[240px]',
+  },
+  {
+    id: 'kurasu',
+    title: 'CLASS.',
+    subtitle: 'Atmospheric Poster & Bilingual Typography',
+    description:
+      'Poster eksperimental bernuansa ruang kelas monokrom biru dengan tipografi vertikal Jepang (クラス) dan teks refleksi tentang ruang tumbuh kreatif.',
+    image: '/asset/image 151.png',
+    tags: ['Poster Design', 'Bilingual Type', 'Visual Story'],
+    x: -610,
+    y: 20,
+    z: 40,
+    sizeClass: 'h-[255px] w-[200px] sm:h-[285px] sm:w-[220px]',
+  },
+  {
+    id: 'ascent-ascii',
+    title: 'ASCENT 30.07',
+    subtitle: 'ASCII Art & Mixed-Media Poster',
+    description:
+      'Eksplorasi mixed-media yang menggabungkan tekstur ASCII art, fotografi arsitektur, siluet figur, dan bidang diagonal merah-putih berkarakter editorial.',
+    image: '/asset/image 152.png',
+    tags: ['Mixed Media', 'ASCII Art', 'Art Direction'],
+    x: 590,
+    y: -10,
+    z: 55,
+    sizeClass: 'h-[250px] w-[200px] sm:h-[285px] sm:w-[225px]',
+  },
+  {
+    id: 'optic-pulse',
+    title: 'OPTIC PULSE',
+    subtitle: 'Neo-Brutalist Geometric Study — Jul 2026',
+    description:
+      'Studi bentuk geometris minimalis dengan palet magenta-violet berintensitas tinggi, menyorot fokus visual berbentuk mata dan bilah progresif tipis.',
+    image: '/asset/image 154.png',
+    tags: ['Geometric', 'Minimalist', 'Color Study'],
+    x: -110,
+    y: -290,
+    z: 30,
+    sizeClass: 'h-[240px] w-[190px] sm:h-[270px] sm:w-[215px]',
+  },
+  {
+    id: 'just-fish',
+    title: "JUS'T FISH",
+    subtitle: 'Swiss Typographic Poster — Mar 2026',
+    description:
+      'Poster bergaya Swiss editorial bersih dengan judul grotesque tegas, studi fotografi subjek tunggal, aksen kotak merah, dan detail mikro-tipografi.',
+    image: '/asset/image 155.png',
+    tags: ['Swiss Style', 'Editorial', 'Typography'],
+    x: 520,
+    y: -290,
+    z: 10,
+    sizeClass: 'h-[245px] w-[195px] sm:h-[275px] sm:w-[220px]',
+  },
+  {
+    id: 'ena-boss',
+    title: 'THE BOSS!',
+    subtitle: 'ENA Dream BBQ Fan Poster — Mar 2026',
+    description:
+      'Poster ilustrasi dan layout dinamis dengan efek kertas robek, tipografi megafon ekspresif, serta garis kontur topografi yang terinspirasi dari ENA Dream BBQ.',
+    image: '/asset/image 156.png',
+    tags: ['Layout Design', 'Expressive Type', 'Illustration'],
+    x: -540,
+    y: -270,
+    z: 20,
+    sizeClass: 'h-[185px] w-[290px] sm:h-[205px] sm:w-[330px]',
+  },
+  {
+    id: 'abduction-02',
+    title: 'PLATE [02]',
+    subtitle: 'Panoramic Surrealist Collage',
+    description:
+      'Kolase panoramik bergaya surealis yang memadukan elemen fotografi UFO, awan halftone merah, dan goresan krayon ekspresif di atas kanvas terang.',
+    image: '/asset/image 159.png',
+    tags: ['Surrealism', 'Collage', 'Visual Direction'],
+    x: -220,
+    y: 340,
+    z: 35,
+    sizeClass: 'h-[155px] w-[300px] sm:h-[175px] sm:w-[350px]',
   },
 ];
 
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
 export function ProjectsPageClient() {
-  const rootRef = useRef<HTMLElement>(null);
-  const cursorBadgeRef = useRef<HTMLDivElement>(null);
-  const lastWheelAtRef = useRef(0);
+  const stageRef = useRef<HTMLElement>(null);
+  const worldRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
   const [activeIndex, setActiveIndex] = useState(0);
-  const [direction, setDirection] = useState<1 | -1>(1);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
-  const count = showcaseProjects.length;
+  const isDraggingRef = useRef(false);
+  const dragDistanceRef = useRef(0);
+  const dragOriginRef = useRef({ clientX: 0, clientY: 0, panX: 0, panY: 0 });
+  const targetRef = useRef({ panX: 0, panY: 0, tiltX: 0, tiltY: 0 });
+  const currentRef = useRef({ panX: 0, panY: 0, tiltX: 0, tiltY: 0 });
+
   const activeProject = showcaseProjects[activeIndex];
-  const prevProject = showcaseProjects[(activeIndex - 1 + count) % count];
-  const nextProject = showcaseProjects[(activeIndex + 1) % count];
-
-  const selectProject = (nextIdx: number, dir?: 1 | -1) => {
-    const normalized = (nextIdx + count) % count;
-    if (dir) {
-      setDirection(dir);
-    } else {
-      setDirection(normalized >= activeIndex ? 1 : -1);
-    }
-    setActiveIndex(normalized);
-  };
+  const hudProject = hoveredIndex !== null ? showcaseProjects[hoveredIndex] : activeProject;
+  const hudNumber = String((hoveredIndex ?? activeIndex) + 1).padStart(2, '0');
 
   useEffect(() => {
-    const root = rootRef.current;
-    if (
-      !root ||
-      typeof window.matchMedia !== 'function' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
+    const world = worldRef.current;
+    if (!world) return;
 
     const ctx = gsap.context(() => {
-      gsap.from('.proj-thumb-tile', {
-        y: -24,
-        opacity: 0,
-        duration: 0.65,
-        stagger: 0.045,
-        ease: 'power3.out',
-        delay: 0.15,
+      showcaseProjects.forEach((project, idx) => {
+        const el = cardRefs.current[idx];
+        if (!el) return;
+        gsap.set(el, { z: project.z });
       });
 
-      gsap.from('.proj-stage-wing', {
-        scaleX: 0.85,
+      gsap.from('.spatial-card', {
         opacity: 0,
-        duration: 0.8,
-        stagger: 0.1,
+        duration: 0.75,
+        stagger: 0.04,
         ease: 'power3.out',
       });
+    }, world);
 
-      gsap.from('.proj-bottom-tab', {
-        y: 16,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.06,
-        ease: 'power3.out',
-      });
-    }, root);
+    const tick = () => {
+      const target = targetRef.current;
+      const cur = currentRef.current;
 
-    return () => ctx.revert();
+      cur.panX += (target.panX - cur.panX) * LERP_FACTOR;
+      cur.panY += (target.panY - cur.panY) * LERP_FACTOR;
+      cur.tiltX += (target.tiltX - cur.tiltX) * LERP_FACTOR;
+      cur.tiltY += (target.tiltY - cur.tiltY) * LERP_FACTOR;
+
+      world.style.transform = `translate3d(${cur.panX.toFixed(2)}px, ${cur.panY.toFixed(2)}px, 0) rotateX(${cur.tiltX.toFixed(2)}deg) rotateY(${cur.tiltY.toFixed(2)}deg)`;
+    };
+
+    gsap.ticker.add(tick);
+
+    return () => {
+      gsap.ticker.remove(tick);
+      ctx.revert();
+    };
   }, []);
 
   useEffect(() => {
+    const handlePointerMove = (e: PointerEvent) => {
+      const w = window.innerWidth || 1;
+      const h = window.innerHeight || 1;
+      const normX = e.clientX / w - 0.5;
+      const normY = e.clientY / h - 0.5;
+
+      // Subtle camera parallax tilt (±8deg X, ±10deg Y)
+      targetRef.current.tiltX = -normY * 16;
+      targetRef.current.tiltY = normX * 20;
+
+      if (!isDraggingRef.current) return;
+
+      const dx = e.clientX - dragOriginRef.current.clientX;
+      const dy = e.clientY - dragOriginRef.current.clientY;
+      dragDistanceRef.current = Math.max(dragDistanceRef.current, Math.hypot(dx, dy));
+
+      targetRef.current.panX = clamp(
+        dragOriginRef.current.panX + dx,
+        -PAN_BOUNDS.x,
+        PAN_BOUNDS.x,
+      );
+      targetRef.current.panY = clamp(
+        dragOriginRef.current.panY + dy,
+        -PAN_BOUNDS.y,
+        PAN_BOUNDS.y,
+      );
+    };
+
+    const handlePointerUp = () => {
+      if (!isDraggingRef.current) return;
+      isDraggingRef.current = false;
+      setIsDragging(false);
+    };
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && detailOpen) {
         setDetailOpen(false);
-        return;
-      }
-      if (detailOpen) return;
-      if (e.key === 'ArrowRight') {
-        setDirection(1);
-        setActiveIndex((prev) => (prev + 1) % count);
-      } else if (e.key === 'ArrowLeft') {
-        setDirection(-1);
-        setActiveIndex((prev) => (prev - 1 + count) % count);
       }
     };
 
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [count, detailOpen]);
 
-  const handleStageMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const badge = cursorBadgeRef.current;
-    if (!badge) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    badge.style.opacity = '1';
-    badge.style.transform = `translate3d(${e.clientX - rect.left - 44}px, ${e.clientY - rect.top - 18}px, 0) scale(1)`;
-  };
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [detailOpen]);
 
-  const handleStageMouseLeave = () => {
-    const badge = cursorBadgeRef.current;
-    if (!badge) return;
-    badge.style.opacity = '0';
-    badge.style.transform = 'translate3d(0, 0, 0) scale(0.85)';
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (detailOpen || e.button !== 0) return;
+    isDraggingRef.current = true;
+    dragDistanceRef.current = 0;
+    dragOriginRef.current = {
+      clientX: e.clientX,
+      clientY: e.clientY,
+      panX: targetRef.current.panX,
+      panY: targetRef.current.panY,
+    };
+    setIsDragging(true);
   };
 
   const handleStageWheel = (e: React.WheelEvent<HTMLElement>) => {
     if (detailOpen) return;
-    const dominantDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (Math.abs(dominantDelta) < 18) return;
+    targetRef.current.panX = clamp(
+      targetRef.current.panX - e.deltaX * 0.6,
+      -PAN_BOUNDS.x,
+      PAN_BOUNDS.x,
+    );
+    targetRef.current.panY = clamp(
+      targetRef.current.panY - e.deltaY * 0.6,
+      -PAN_BOUNDS.y,
+      PAN_BOUNDS.y,
+    );
+  };
 
-    const now = Date.now();
-    if (now - lastWheelAtRef.current < 340) return;
-    lastWheelAtRef.current = now;
+  const handleCardEnter = (idx: number, baseZ: number) => {
+    setHoveredIndex(idx);
+    const el = cardRefs.current[idx];
+    if (!el) return;
+    gsap.to(el, {
+      z: baseZ + 40,
+      duration: 0.4,
+      ease: 'power3.out',
+      overwrite: 'auto',
+    });
+  };
 
-    if (dominantDelta > 0) {
-      selectProject(activeIndex + 1, 1);
-    } else {
-      selectProject(activeIndex - 1, -1);
-    }
+  const handleCardLeave = (idx: number, baseZ: number) => {
+    setHoveredIndex((prev) => (prev === idx ? null : prev));
+    const el = cardRefs.current[idx];
+    if (!el) return;
+    gsap.to(el, {
+      z: baseZ,
+      duration: 0.45,
+      ease: 'power3.out',
+      overwrite: 'auto',
+    });
+  };
+
+  const handleCardClick = (idx: number) => {
+    if (dragDistanceRef.current >= 10) return;
+    setActiveIndex(idx);
+    setDetailOpen(true);
+  };
+
+  const handleResetView = () => {
+    targetRef.current.panX = 0;
+    targetRef.current.panY = 0;
   };
 
   return (
     <main
-      ref={rootRef}
-      className="relative flex min-h-screen w-full flex-col justify-between overflow-x-hidden bg-[#050505] text-white"
+      ref={stageRef}
+      onPointerDown={handleStagePointerDown}
+      onWheel={handleStageWheel}
+      aria-label="Projects spatial canvas"
+      style={{ perspective: '1200px', touchAction: 'none', fontFamily: 'Arial, Helvetica, sans-serif' }}
+      className={`spatial-stage relative h-screen w-full overflow-hidden bg-[#0A0A0A] text-white select-none ${
+        isDragging ? 'cursor-grabbing' : 'cursor-grab'
+      }`}
     >
       <PageLoadingOverlay
         wordmarkSrc="/asset/projects/project-wordmark.svg"
@@ -219,6 +383,17 @@ export function ProjectsPageClient() {
         ariaLabel="Loading Projects page"
       />
       <DropleftMenu />
+
+      {/* Architectural Swiss Editorial background grid */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px)',
+          backgroundSize: '96px 96px',
+        }}
+      />
 
       {/* Fixed Logo-r mark */}
       <TransitionLink
@@ -237,205 +412,106 @@ export function ProjectsPageClient() {
         />
       </TransitionLink>
 
-      {/* Top thumbnail strip from project-r */}
-      <div className="mx-auto flex w-full max-w-[1100px] items-center justify-center gap-3 px-6 pt-6 sm:gap-6">
-        {Array.from({ length: 9 }).map((_, idx) => {
-          const projectIdx = idx % count;
-          const isSelected = projectIdx === activeIndex;
+      {/* Top center Swiss editorial HUD */}
+      <div className="pointer-events-none fixed top-6 left-1/2 z-30 -translate-x-1/2 text-center">
+        <p className="font-sans text-[10px] tracking-[0.26em] text-white/50 uppercase">
+          SELECTED WORKS {'//'} 3D SPATIAL ARCHIVE
+        </p>
+      </div>
+
+      {/* 3D Spatial World */}
+      <div
+        ref={worldRef}
+        style={{ transformStyle: 'preserve-3d' }}
+        className="spatial-world pointer-events-none relative z-10 flex h-full w-full items-center justify-center will-change-transform"
+      >
+        {showcaseProjects.map((project, idx) => {
+          const indexLabel = `${String(idx + 1).padStart(2, '0')} // ${project.title}`;
+          const isHovered = hoveredIndex === idx;
+
           return (
             <button
-              key={idx}
-              type="button"
-              onClick={() => {
-                selectProject(projectIdx);
-                setDetailOpen(false);
+              key={project.id}
+              ref={(el) => {
+                cardRefs.current[idx] = el;
               }}
-              aria-label={`Select ${showcaseProjects[projectIdx].title}`}
-              className={`proj-thumb-tile relative h-10 w-10 shrink-0 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:scale-110 sm:h-14 sm:w-14 ${
-                isSelected
-                  ? 'scale-105 ring-2 ring-white'
-                  : 'opacity-55 grayscale hover:opacity-100 hover:grayscale-0'
+              type="button"
+              onMouseEnter={() => handleCardEnter(idx, project.z)}
+              onMouseLeave={() => handleCardLeave(idx, project.z)}
+              onClick={() => handleCardClick(idx)}
+              aria-label={`Open detail for ${project.title}`}
+              style={{
+                left: `calc(50% + ${project.x}px)`,
+                top: `calc(50% + ${project.y}px)`,
+                translate: '-50% -50%',
+                transform: `translateZ(${project.z}px)`,
+                transformStyle: 'preserve-3d',
+              }}
+              className={`spatial-card group pointer-events-auto absolute border bg-[#111111] text-left transition-[border-color,box-shadow] duration-300 ${project.sizeClass} ${
+                isHovered
+                  ? 'border-[#D9381E] shadow-[0_32px_80px_rgba(0,0,0,0.85)]'
+                  : 'border-white/20 shadow-[0_18px_45px_rgba(0,0,0,0.6)] hover:border-white/60'
               }`}
             >
-              <Image
-                src={showcaseProjects[projectIdx].image}
-                alt={showcaseProjects[projectIdx].title}
-                fill
-                sizes="56px"
-                className="object-cover"
-              />
+              <div className="relative h-full w-full overflow-hidden">
+                <Image
+                  src={project.image}
+                  alt={project.title}
+                  fill
+                  sizes="(max-width: 640px) 220px, 350px"
+                  className="pointer-events-none object-cover transition-transform duration-500 group-hover:scale-105"
+                  priority={idx < 4}
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-40 transition-opacity duration-300 group-hover:opacity-85"
+                />
+              </div>
+
+              {/* Monospace Swiss index strip — sharp on hover */}
+              <div className="pointer-events-none absolute right-0 bottom-0 left-0 flex items-center justify-between border-t border-white/15 bg-[#0A0A0A]/90 px-3 py-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                <span className="truncate font-sans text-[10px] font-medium tracking-[0.18em] text-white uppercase">
+                  {indexLabel}
+                </span>
+                <span className="ml-2 shrink-0 font-sans text-[10px] text-[#D9381E]">↗</span>
+              </div>
             </button>
           );
         })}
       </div>
 
-      {/* Center showcase stage from project-r */}
-      <section
-        aria-label="Projects showcase"
-        onWheel={handleStageWheel}
-        className="my-auto flex w-full flex-col items-center px-6 py-10"
-      >
-        <p className="mb-8 font-sans text-xs tracking-wider text-white/75">
-          {activeProject.subtitle}
-        </p>
+      {/* Bottom Swiss Editorial HUD + Site Micro Footer */}
+      <footer className="pointer-events-none fixed right-[5.5vw] bottom-5 left-[5.5vw] z-30 flex flex-col gap-3">
+        <div className="flex items-end justify-between gap-4">
+          <div className="max-w-xs border-l border-[#D9381E] pl-3">
+            <p className="font-sans text-[10px] tracking-[0.2em] text-[#D9381E] uppercase">
+              {hudNumber} {'//'} {hudProject.title}
+            </p>
+            <p className="mt-0.5 truncate font-sans text-xs text-white/65">
+              {hudProject.subtitle}
+            </p>
+          </div>
 
-        <div className="relative flex w-full max-w-[1280px] items-center justify-center gap-3 sm:gap-5">
-          {/* Far-left muted block + Prev trigger */}
-          <button
-            type="button"
-            onClick={() => selectProject(activeIndex - 1, -1)}
-            aria-label="Previous project"
-            className="proj-stage-wing hidden items-center gap-4 text-xs text-white/75 transition-all hover:-translate-x-1 hover:text-white md:flex"
-          >
-            <span className="max-w-[72px] truncate">{prevProject.title}</span>
-            <span className="h-36 w-14 bg-white transition-transform duration-300 hover:scale-y-105" />
-          </button>
-
-          {/* Left dark wing with prev project preview */}
-          <button
-            type="button"
-            onClick={() => selectProject(activeIndex - 1, -1)}
-            aria-label={`Select ${prevProject.title}`}
-            className="proj-stage-wing group relative hidden h-52 w-32 shrink-0 overflow-hidden bg-[#1E1E1E] transition-all duration-300 hover:-translate-x-1 sm:block"
-          >
-            <AnimatePresence mode="popLayout">
-              <motion.div
-                key={prevProject.id}
-                initial={{ opacity: 0, x: direction * 24 }}
-                animate={{ opacity: 0.4, x: 0 }}
-                exit={{ opacity: 0, x: direction * -24 }}
-                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                className="relative h-full w-full"
-              >
-                <Image
-                  src={prevProject.image}
-                  alt={prevProject.title}
-                  fill
-                  sizes="128px"
-                  className="object-cover grayscale transition-all duration-300 group-hover:scale-105 group-hover:grayscale-0"
-                />
-              </motion.div>
-            </AnimatePresence>
-          </button>
-
-          {/* Center active project image — clicking opens Detail-Project-r */}
-          <BulgeContainer className="shrink-0">
+          <div className="pointer-events-auto flex items-center gap-4 pr-20 sm:pr-24">
+            <span className="hidden font-sans text-[10px] tracking-[0.18em] text-white/40 uppercase md:inline">
+              DRAG TO PAN &middot; CLICK CARD TO INSPECT
+            </span>
             <button
               type="button"
-              onClick={() => setDetailOpen(true)}
-              onMouseMove={handleStageMouseMove}
-              onMouseLeave={handleStageMouseLeave}
-              aria-label={`Open detail for ${activeProject.title}`}
-              className="group relative block h-[220px] w-[min(82vw,520px)] overflow-hidden bg-black shadow-2xl ring-1 ring-white/15 sm:h-[310px]"
+              onClick={handleResetView}
+              className="inline-flex items-center gap-1.5 border border-white/20 bg-[#111111]/85 px-3 py-1.5 font-sans text-[10px] tracking-[0.18em] text-white/80 uppercase backdrop-blur-sm transition-colors hover:border-[#D9381E] hover:text-white"
             >
-              <AnimatePresence mode="popLayout" custom={direction}>
-                <motion.div
-                  key={activeProject.id}
-                  custom={direction}
-                  initial={{ opacity: 0, x: direction * 48, scale: 0.94 }}
-                  animate={{ opacity: 1, x: 0, scale: 1 }}
-                  exit={{ opacity: 0, x: direction * -48, scale: 0.94 }}
-                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative h-full w-full"
-                >
-                  <Image
-                    src={activeProject.image}
-                    alt={activeProject.title}
-                    fill
-                    sizes="(max-width: 768px) 85vw, 520px"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    priority
-                  />
-                </motion.div>
-              </AnimatePresence>
-
-              {/* Floating AUGE-style cursor pill */}
-              <div
-                ref={cursorBadgeRef}
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-0 z-20 rounded-full bg-white px-3.5 py-1.5 font-mono text-[10px] font-bold tracking-widest text-black uppercase opacity-0 shadow-lg transition-[opacity,transform] duration-150 ease-out"
-              >
-                VIEW CASE
-              </div>
+              <RotateCcw className="h-3 w-3" />
+              <span>RESET VIEW</span>
             </button>
-          </BulgeContainer>
-
-          {/* Right dark wing with next project preview */}
-          <button
-            type="button"
-            onClick={() => selectProject(activeIndex + 1, 1)}
-            aria-label={`Select ${nextProject.title}`}
-            className="proj-stage-wing group relative hidden h-52 w-32 shrink-0 overflow-hidden bg-[#1E1E1E] transition-all duration-300 hover:translate-x-1 sm:block"
-          >
-            <AnimatePresence mode="popLayout">
-              <motion.div
-                key={nextProject.id}
-                initial={{ opacity: 0, x: direction * 24 }}
-                animate={{ opacity: 0.4, x: 0 }}
-                exit={{ opacity: 0, x: direction * -24 }}
-                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                className="relative h-full w-full"
-              >
-                <Image
-                  src={nextProject.image}
-                  alt={nextProject.title}
-                  fill
-                  sizes="128px"
-                  className="object-cover grayscale transition-all duration-300 group-hover:scale-105 group-hover:grayscale-0"
-                />
-              </motion.div>
-            </AnimatePresence>
-          </button>
-
-          {/* Far-right white block + Next trigger */}
-          <button
-            type="button"
-            onClick={() => selectProject(activeIndex + 1, 1)}
-            aria-label="Next project"
-            className="proj-stage-wing hidden items-center gap-4 text-xs text-white/75 transition-all hover:translate-x-1 hover:text-white md:flex"
-          >
-            <span className="h-36 w-14 bg-white transition-transform duration-300 hover:scale-y-105" />
-            <span className="max-w-[72px] truncate">{nextProject.title}</span>
-          </button>
+          </div>
         </div>
 
-        {/* Project Name & subtitle below center image */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeProject.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 text-center"
-          >
-            <h1 className="font-sans text-2xl font-black tracking-wide text-white uppercase sm:text-3xl">
-              {activeProject.title}
-            </h1>
-            <p className="mt-1 font-sans text-xs text-white/75">
-              Click image for details &middot; Scroll or arrow keys to switch
-            </p>
-          </motion.div>
-        </AnimatePresence>
-      </section>
-
-      {/* Bottom project selector row from project-r */}
-      <div className="mx-auto flex w-full max-w-[1000px] flex-wrap items-center justify-center gap-8 px-6 pb-8 sm:gap-16">
-        {showcaseProjects.map((project, idx) => (
-          <button
-            key={project.id}
-            type="button"
-            onClick={() => selectProject(idx)}
-            className={`proj-bottom-tab font-sans text-xs tracking-wider transition-all ${
-              idx === activeIndex
-                ? 'scale-105 font-bold text-white'
-                : 'text-white/55 hover:-translate-y-0.5 hover:text-white'
-            }`}
-          >
-            {project.title}
-          </button>
-        ))}
-      </div>
+        <SiteMicroFooter
+          variant="dark"
+          className="pointer-events-auto border-t border-white/10 pt-2.5 pr-20 sm:pr-24"
+        />
+      </footer>
 
       {/* Detail-Project-r overlay modal */}
       <AnimatePresence>
@@ -449,7 +525,7 @@ export function ProjectsPageClient() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#050505]/95 px-6 py-12 backdrop-blur-sm sm:px-12"
+            className="fixed inset-0 z-50 flex cursor-auto items-center justify-center overflow-y-auto bg-[#050505]/95 px-6 py-12 backdrop-blur-sm sm:px-12"
           >
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -458,21 +534,22 @@ export function ProjectsPageClient() {
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
               className="mx-auto grid w-full max-w-[1240px] grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14"
             >
-              {/* Left large poster/preview */}
-              <BulgeContainer className="lg:col-span-5">
-                <div className="relative aspect-[4/5] w-full overflow-hidden bg-black ring-1 ring-white/15">
+              {/* Left full-ratio poster/preview */}
+              <BulgeContainer className="lg:col-span-6">
+                <div className="relative flex w-full items-center justify-center overflow-hidden bg-black ring-1 ring-white/15">
                   <Image
                     src={activeProject.image}
                     alt={activeProject.title}
-                    fill
-                    sizes="(max-width: 1024px) 90vw, 480px"
-                    className="object-cover"
+                    width={1600}
+                    height={1600}
+                    sizes="(max-width: 1024px) 90vw, 600px"
+                    className="h-auto max-h-[75vh] w-full object-contain"
                   />
                 </div>
               </BulgeContainer>
 
               {/* Right details */}
-              <div className="flex flex-col justify-between lg:col-span-7">
+              <div className="flex flex-col justify-between lg:col-span-6">
                 <div>
                   <h2 className="font-sans text-3xl font-black tracking-tight text-white uppercase sm:text-4xl">
                     {activeProject.title}
@@ -481,7 +558,7 @@ export function ProjectsPageClient() {
                     {activeProject.subtitle}
                   </p>
 
-                  <p className="mt-8 max-w-xl font-serif text-lg leading-[1.65] text-white/95 sm:text-xl">
+                  <p className="mt-8 max-w-xl font-sans text-lg leading-[1.65] text-white/95 sm:text-xl">
                     {activeProject.description}
                   </p>
 
@@ -489,7 +566,7 @@ export function ProjectsPageClient() {
                     {activeProject.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="border border-white/20 px-3 py-1 font-mono text-xs text-white/80"
+                        className="border border-white/20 px-3 py-1 font-sans text-xs text-white/80"
                       >
                         {tag}
                       </span>

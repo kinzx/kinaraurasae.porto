@@ -36,10 +36,10 @@ describe('Smoke Test & Portfolio Rendering', () => {
     fireEvent.click(sigmaButtons[0]);
     expect(screen.getByRole('heading', { level: 1, name: /^sigma$/i })).toBeInTheDocument();
 
-    const menuButton = screen.getByRole('button', { name: /open navigation directory/i });
+    const menuButton = screen.getByRole('button', { name: /open dropleft menu/i });
     fireEvent.click(menuButton);
-    expect(screen.getByRole('dialog', { name: /site navigation directory/i })).toBeInTheDocument();
-    expect(screen.getByText('LAB-SIGMA')).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: /dropleft navigation/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /^projek$/i }).length).toBeGreaterThan(0);
   });
 
   it('renders search trigger and opens search command palette modal', () => {
@@ -92,7 +92,7 @@ describe('Smoke Test & Portfolio Rendering', () => {
     const dropleftBtn = screen.getByRole('button', { name: /open dropleft menu/i });
     fireEvent.click(dropleftBtn);
 
-    const aboutLink = screen.getByRole('link', { name: /^about$/i });
+    const [aboutLink] = screen.getAllByRole('link', { name: /^about$/i });
     const projekLink = screen.getByRole('link', { name: /^projek$/i });
     const contactLink = screen.getByRole('link', { name: /^contact$/i });
     expect(aboutLink).toBeInTheDocument();
