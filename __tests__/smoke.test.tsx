@@ -104,8 +104,9 @@ describe('Smoke Test & Portfolio Rendering', () => {
     expect(projekLink.className).toContain('text-black');
   });
 
-  it('renders dedicated /projects page and opens Detail-Project-r when clicking project image', () => {
-    render(<ProjectsPage />);
+  it('renders dedicated /projects page and opens Detail-Project-r when clicking project image', async () => {
+    const ui = await ProjectsPage();
+    render(ui);
 
     expect(screen.getByRole('status', { name: /loading projects page/i })).toBeInTheDocument();
     const openDetailBtn = screen.getByRole('button', { name: /open detail for don't blink\./i });

@@ -1,8 +1,13 @@
 {
-  "mcpServers": {
-    "figcraft": {
-      "command": "C:\\Program Files\\ArtCraft\\FigCraft\\figcraft-cli.exe",
-      "args": ["mcp", "--attach", "47800"]
+  "servers": [
+    {
+      "name": "figcraft",
+      "command": "C:\\PROGRA~1\\ArtCraft\\FigCraft\\FIGCRA~1.EXE",
+      "args": [
+        "mcp",
+        "--attach",
+        "7979"
+      ]
     }
-  }
+  ]
 }
