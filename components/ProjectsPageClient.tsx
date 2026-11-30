@@ -1,196 +1,32 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import gsap from 'gsap';
-import { ArrowLeft, ExternalLink, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Minus, Plus, RotateCcw } from 'lucide-react';
 import { PageLoadingOverlay } from '@/components/PageLoadingOverlay';
 import { DropleftMenu } from '@/components/DropleftMenu';
 import { BulgeContainer } from '@/components/BulgeContainer';
 import { TransitionLink } from '@/components/TransitionLink';
 import { SiteMicroFooter } from '@/components/SiteMicroFooter';
+import { INITIAL_PROJECTS, type ShowcaseProject } from '@/lib/projectsData';
 
-interface ShowcaseProject {
-  id: string;
-  title: string;
-  subtitle: string;
-  description: string;
-  image: string;
-  tags: string[];
-  x: number;
-  y: number;
-  z: number;
-  sizeClass: string;
-  primaryLink?: { label: string; href: string };
-  secondaryLink?: { label: string; href: string };
-}
-
-const PAN_BOUNDS = { x: 560, y: 380 };
+const PAN_BOUNDS = { x: 960, y: 620 };
+const ZOOM_BOUNDS = { min: 0.5, max: 1.85 };
 const LERP_FACTOR = 0.08;
-
-const showcaseProjects: ShowcaseProject[] = [
-  {
-    id: 'dont-blink',
-    title: "DON'T BLINK.",
-    subtitle: 'Editorial Poster & Visual Direction',
-    description:
-      'Eksplorasi tipografi ekspresif, kolase patung klasik, dan komposisi warna kontras tinggi (merah, hitam, putih) bertajuk "Angels are watching you" (03-04-2026).',
-    image: '/asset/projects/dont-blink.png',
-    tags: ['Art Direction', 'Poster Design', 'FigCraft'],
-    x: -40,
-    y: -30,
-    z: 220,
-    sizeClass: 'h-[270px] w-[210px] sm:h-[310px] sm:w-[240px]',
-  },
-  {
-    id: 'hydrant-where',
-    title: 'HYDRANT.',
-    subtitle: 'Geo-Tagged Editorial Poster — 26.NOV.2026',
-    description:
-      'Poster editorial berbasis foto cut-out hydrant merah di atas kanvas vermilion dengan koordinat Yogyakarta (-7.767775, 110.332884), stempel tanggal 26.NOV.2026, dan komposisi geometris kontras tinggi.',
-    image: '/asset/projects/hydrant-where.png',
-    tags: ['Poster Design', 'FigCraft', 'Visual Direction'],
-    x: 280,
-    y: -150,
-    z: 160,
-    sizeClass: 'h-[250px] w-[200px] sm:h-[290px] sm:w-[230px]',
-  },
-  {
-    id: 'hydrant-negative',
-    title: 'HYDRANT II.',
-    subtitle: 'Negative Space & Cutout Study — 26.NOV.2026',
-    description:
-      'Versi ruang negatif dari seri HYDRANT: membalik figur hydrant menjadi siluet vermilion murni di atas latar rumput dan tekstur beton dengan koordinat Yogyakarta (-7.767775, 110.332884).',
-    image: '/asset/projects/hydrant-negative.png',
-    tags: ['Negative Space', 'Poster Design', 'FigCraft'],
-    x: -360,
-    y: -140,
-    z: 100,
-    sizeClass: 'h-[250px] w-[200px] sm:h-[280px] sm:w-[225px]',
-  },
-  {
-    id: 'birds-perch',
-    title: 'PERCH.',
-    subtitle: 'Duality Cutout Poster — 26.NOV.2026',
-    description:
-      'Eksplorasi dualitas fotografi burung monokrom dan bidang vermilion melalui masking lingkaran berulang dan stempel tanggal 26.NOV.2026.',
-    image: '/asset/projects/birds-perch.png',
-    tags: ['Editorial', 'Masking Study', 'FigCraft'],
-    x: 340,
-    y: 150,
-    z: 185,
-    sizeClass: 'h-[225px] w-[225px] sm:h-[250px] sm:w-[250px]',
-  },
-  {
-    id: 'botanical-terrace',
-    title: 'TERRACE.',
-    subtitle: 'Botanical Annotation Poster — 20.NOV.2026',
-    description:
-      'Poster botani bernuansa kuning-hijau dengan anotasi twig, leaf, dan flower serta detail bunga kuning dalam bingkai garis merah dan label Jepang.',
-    image: '/asset/projects/botanical-terrace.png',
-    tags: ['Botanical', 'Poster Design', 'FigCraft'],
-    x: -310,
-    y: 170,
-    z: 140,
-    sizeClass: 'h-[235px] w-[195px] sm:h-[270px] sm:w-[220px]',
-  },
-  {
-    id: 'nocturnal-symphony',
-    title: 'NOCTURNAL.',
-    subtitle: 'Color-Blocked Editorial Collage — Aug 2026',
-    description:
-      'Komposisi kolase editorial yang memadukan patung bersayap klasik, tipografi naratif nokturnal, dan blok warna kontras tinggi dalam grid geometris modern.',
-    image: '/asset/image 150.png',
-    tags: ['Editorial Collage', 'Color Blocking', 'Typography'],
-    x: 110,
-    y: 230,
-    z: 70,
-    sizeClass: 'h-[210px] w-[210px] sm:h-[240px] sm:w-[240px]',
-  },
-  {
-    id: 'kurasu',
-    title: 'CLASS.',
-    subtitle: 'Atmospheric Poster & Bilingual Typography',
-    description:
-      'Poster eksperimental bernuansa ruang kelas monokrom biru dengan tipografi vertikal Jepang (クラス) dan teks refleksi tentang ruang tumbuh kreatif.',
-    image: '/asset/image 151.png',
-    tags: ['Poster Design', 'Bilingual Type', 'Visual Story'],
-    x: -610,
-    y: 20,
-    z: 40,
-    sizeClass: 'h-[255px] w-[200px] sm:h-[285px] sm:w-[220px]',
-  },
-  {
-    id: 'ascent-ascii',
-    title: 'ASCENT 30.07',
-    subtitle: 'ASCII Art & Mixed-Media Poster',
-    description:
-      'Eksplorasi mixed-media yang menggabungkan tekstur ASCII art, fotografi arsitektur, siluet figur, dan bidang diagonal merah-putih berkarakter editorial.',
-    image: '/asset/image 152.png',
-    tags: ['Mixed Media', 'ASCII Art', 'Art Direction'],
-    x: 590,
-    y: -10,
-    z: 55,
-    sizeClass: 'h-[250px] w-[200px] sm:h-[285px] sm:w-[225px]',
-  },
-  {
-    id: 'optic-pulse',
-    title: 'OPTIC PULSE',
-    subtitle: 'Neo-Brutalist Geometric Study — Jul 2026',
-    description:
-      'Studi bentuk geometris minimalis dengan palet magenta-violet berintensitas tinggi, menyorot fokus visual berbentuk mata dan bilah progresif tipis.',
-    image: '/asset/image 154.png',
-    tags: ['Geometric', 'Minimalist', 'Color Study'],
-    x: -110,
-    y: -290,
-    z: 30,
-    sizeClass: 'h-[240px] w-[190px] sm:h-[270px] sm:w-[215px]',
-  },
-  {
-    id: 'just-fish',
-    title: "JUS'T FISH",
-    subtitle: 'Swiss Typographic Poster — Mar 2026',
-    description:
-      'Poster bergaya Swiss editorial bersih dengan judul grotesque tegas, studi fotografi subjek tunggal, aksen kotak merah, dan detail mikro-tipografi.',
-    image: '/asset/image 155.png',
-    tags: ['Swiss Style', 'Editorial', 'Typography'],
-    x: 520,
-    y: -290,
-    z: 10,
-    sizeClass: 'h-[245px] w-[195px] sm:h-[275px] sm:w-[220px]',
-  },
-  {
-    id: 'ena-boss',
-    title: 'THE BOSS!',
-    subtitle: 'ENA Dream BBQ Fan Poster — Mar 2026',
-    description:
-      'Poster ilustrasi dan layout dinamis dengan efek kertas robek, tipografi megafon ekspresif, serta garis kontur topografi yang terinspirasi dari ENA Dream BBQ.',
-    image: '/asset/image 156.png',
-    tags: ['Layout Design', 'Expressive Type', 'Illustration'],
-    x: -540,
-    y: -270,
-    z: 20,
-    sizeClass: 'h-[185px] w-[290px] sm:h-[205px] sm:w-[330px]',
-  },
-  {
-    id: 'abduction-02',
-    title: 'PLATE [02]',
-    subtitle: 'Panoramic Surrealist Collage',
-    description:
-      'Kolase panoramik bergaya surealis yang memadukan elemen fotografi UFO, awan halftone merah, dan goresan krayon ekspresif di atas kanvas terang.',
-    image: '/asset/image 159.png',
-    tags: ['Surrealism', 'Collage', 'Visual Direction'],
-    x: -220,
-    y: 340,
-    z: 35,
-    sizeClass: 'h-[155px] w-[300px] sm:h-[175px] sm:w-[350px]',
-  },
-];
-
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const isDynamicImage = (src: string) => src.startsWith('/asset/projects/uploads/') || src.startsWith('http');
 
-export function ProjectsPageClient() {
+export function ProjectsPageClient({
+  initialProjects = INITIAL_PROJECTS,
+}: {
+  initialProjects?: ShowcaseProject[];
+}) {
+  const showcaseProjects = useMemo(
+    () => (initialProjects.length > 0 ? initialProjects : INITIAL_PROJECTS),
+    [initialProjects],
+  );
   const stageRef = useRef<HTMLElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -199,12 +35,13 @@ export function ProjectsPageClient() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [zoomPercent, setZoomPercent] = useState(100);
 
   const isDraggingRef = useRef(false);
   const dragDistanceRef = useRef(0);
   const dragOriginRef = useRef({ clientX: 0, clientY: 0, panX: 0, panY: 0 });
-  const targetRef = useRef({ panX: 0, panY: 0, tiltX: 0, tiltY: 0 });
-  const currentRef = useRef({ panX: 0, panY: 0, tiltX: 0, tiltY: 0 });
+  const targetRef = useRef({ panX: 0, panY: 0, tiltX: 0, tiltY: 0, zoom: 1 });
+  const currentRef = useRef({ panX: 0, panY: 0, tiltX: 0, tiltY: 0, zoom: 1 });
 
   const activeProject = showcaseProjects[activeIndex];
   const hudProject = hoveredIndex !== null ? showcaseProjects[hoveredIndex] : activeProject;
@@ -237,8 +74,9 @@ export function ProjectsPageClient() {
       cur.panY += (target.panY - cur.panY) * LERP_FACTOR;
       cur.tiltX += (target.tiltX - cur.tiltX) * LERP_FACTOR;
       cur.tiltY += (target.tiltY - cur.tiltY) * LERP_FACTOR;
+      cur.zoom += (target.zoom - cur.zoom) * LERP_FACTOR;
 
-      world.style.transform = `translate3d(${cur.panX.toFixed(2)}px, ${cur.panY.toFixed(2)}px, 0) rotateX(${cur.tiltX.toFixed(2)}deg) rotateY(${cur.tiltY.toFixed(2)}deg)`;
+      world.style.transform = `translate3d(${cur.panX.toFixed(2)}px, ${cur.panY.toFixed(2)}px, 0) scale(${cur.zoom.toFixed(3)}) rotateX(${cur.tiltX.toFixed(2)}deg) rotateY(${cur.tiltY.toFixed(2)}deg)`;
     };
 
     gsap.ticker.add(tick);
@@ -247,7 +85,7 @@ export function ProjectsPageClient() {
       gsap.ticker.remove(tick);
       ctx.revert();
     };
-  }, []);
+  }, [showcaseProjects]);
 
   useEffect(() => {
     const handlePointerMove = (e: PointerEvent) => {
@@ -316,8 +154,18 @@ export function ProjectsPageClient() {
     setIsDragging(true);
   };
 
+  const applyZoom = (nextZoom: number) => {
+    const clamped = clamp(nextZoom, ZOOM_BOUNDS.min, ZOOM_BOUNDS.max);
+    targetRef.current.zoom = clamped;
+    setZoomPercent(Math.round(clamped * 100));
+  };
+
   const handleStageWheel = (e: React.WheelEvent<HTMLElement>) => {
     if (detailOpen) return;
+    if (e.ctrlKey || e.metaKey) {
+      applyZoom(targetRef.current.zoom - e.deltaY * 0.002);
+      return;
+    }
     targetRef.current.panX = clamp(
       targetRef.current.panX - e.deltaX * 0.6,
       -PAN_BOUNDS.x,
@@ -363,6 +211,7 @@ export function ProjectsPageClient() {
   const handleResetView = () => {
     targetRef.current.panX = 0;
     targetRef.current.panY = 0;
+    applyZoom(1);
   };
 
   return (
@@ -458,6 +307,7 @@ export function ProjectsPageClient() {
                   src={project.image}
                   alt={project.title}
                   fill
+                  unoptimized={isDynamicImage(project.image)}
                   sizes="(max-width: 640px) 220px, 350px"
                   className="pointer-events-none object-cover transition-transform duration-500 group-hover:scale-105"
                   priority={idx < 4}
@@ -492,10 +342,31 @@ export function ProjectsPageClient() {
             </p>
           </div>
 
-          <div className="pointer-events-auto flex items-center gap-4 pr-20 sm:pr-24">
-            <span className="hidden font-sans text-[10px] tracking-[0.18em] text-white/40 uppercase md:inline">
+          <div className="pointer-events-auto flex items-center gap-2 pr-20 sm:gap-3 sm:pr-24">
+            <span className="hidden font-sans text-[10px] tracking-[0.18em] text-white/40 uppercase lg:inline">
               DRAG TO PAN &middot; CLICK CARD TO INSPECT
             </span>
+            <div className="inline-flex items-center border border-white/20 bg-[#111111]/85 backdrop-blur-sm">
+              <button
+                type="button"
+                onClick={() => applyZoom(targetRef.current.zoom - 0.2)}
+                aria-label="Zoom out"
+                className="px-2.5 py-1.5 text-white/80 transition-colors hover:bg-white hover:text-black"
+              >
+                <Minus className="h-3 w-3" aria-hidden="true" />
+              </button>
+              <span className="min-w-[46px] border-x border-white/15 px-2 py-1.5 text-center font-sans text-[10px] font-bold tracking-wider text-white/85">
+                {zoomPercent}%
+              </span>
+              <button
+                type="button"
+                onClick={() => applyZoom(targetRef.current.zoom + 0.2)}
+                aria-label="Zoom in"
+                className="px-2.5 py-1.5 text-white/80 transition-colors hover:bg-white hover:text-black"
+              >
+                <Plus className="h-3 w-3" aria-hidden="true" />
+              </button>
+            </div>
             <button
               type="button"
               onClick={handleResetView}
@@ -542,6 +413,7 @@ export function ProjectsPageClient() {
                     alt={activeProject.title}
                     width={1600}
                     height={1600}
+                    unoptimized={isDynamicImage(activeProject.image)}
                     sizes="(max-width: 1024px) 90vw, 600px"
                     className="h-auto max-h-[75vh] w-full object-contain"
                   />
