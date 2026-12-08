@@ -217,7 +217,7 @@ export function DashboardPageClient({
           <div className="flex items-center gap-3">
             <TransitionLink
               href="/projects"
-              transitionLabel="PROJEK"
+              transitionLabel="PROJECT"
               className="inline-flex items-center gap-1.5 border border-white/20 px-4 py-2 text-xs font-bold tracking-[0.14em] text-white uppercase transition-colors hover:border-white hover:bg-white hover:text-black"
             >
               <span>VIEW /PROJECTS</span>

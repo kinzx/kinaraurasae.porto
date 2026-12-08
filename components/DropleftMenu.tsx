@@ -6,7 +6,7 @@ import { TransitionLink } from '@/components/TransitionLink';
 
 const menuItems = [
   { label: 'ABOUT', href: '/about' },
-  { label: 'PROJEK', href: '/projects' },
+  { label: 'PROJECT', href: '/projects' },
   { label: 'CONTACT', href: '/contact' },
 ];
 
