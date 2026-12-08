@@ -27,7 +27,7 @@ export function SiteMicroFooter({ variant = 'dark', className = '' }: SiteMicroF
           ABOUT
         </TransitionLink>
         <span>|</span>
-        <TransitionLink href="/projects" transitionLabel="PROJEK" className="hover:underline">
+        <TransitionLink href="/projects" transitionLabel="PROJECT" className="hover:underline">
           PROJECTS
         </TransitionLink>
       </div>
