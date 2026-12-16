@@ -39,7 +39,7 @@ describe('Smoke Test & Portfolio Rendering', () => {
     const menuButton = screen.getByRole('button', { name: /open dropleft menu/i });
     fireEvent.click(menuButton);
     expect(screen.getByRole('navigation', { name: /dropleft navigation/i })).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: /^projek$/i }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('link', { name: /^project$/i }).length).toBeGreaterThan(0);
   });
 
   it('renders search trigger and opens search command palette modal', () => {
@@ -93,7 +93,7 @@ describe('Smoke Test & Portfolio Rendering', () => {
     fireEvent.click(dropleftBtn);
 
     const [aboutLink] = screen.getAllByRole('link', { name: /^about$/i });
-    const projekLink = screen.getByRole('link', { name: /^projek$/i });
+    const projekLink = screen.getByRole('link', { name: /^project$/i });
     const contactLink = screen.getByRole('link', { name: /^contact$/i });
     expect(aboutLink).toBeInTheDocument();
     expect(projekLink).toBeInTheDocument();

@@ -38,16 +38,18 @@ interface ToolSlot {
   id: string;
   name: string;
   src?: string;
+  lightBg?: boolean;
 }
 
 const toolSlots: ToolSlot[] = [
   { id: 'figcraft', name: 'FigCraft', src: '/asset/about/tool-figcraft.png' },
   { id: 'affinity', name: 'Affinity', src: '/asset/about/tool-affinity.png' },
   { id: 'vscode', name: 'Visual Studio Code', src: '/asset/about/tool-vscode.png' },
-  { id: 'slot-4', name: 'Coming soon' },
-  { id: 'slot-5', name: 'Coming soon' },
-  { id: 'slot-6', name: 'Coming soon' },
-  { id: 'slot-7', name: 'Coming soon' },
+  { id: 'figma', name: 'Figma', src: '/asset/about/tool-figma.svg' },
+  { id: 'docker', name: 'Docker', src: '/asset/about/tool-docker.png', lightBg: true },
+  { id: 'dbeaver', name: 'DBeaver', src: '/asset/about/tool-dbeaver.png', lightBg: true },
+  { id: 'burpsuite', name: 'Burp Suite', src: '/asset/about/tool-burpsuite.png' },
+  { id: 'owasp-zap', name: 'OWASP ZAP', src: '/asset/about/tool-owasp-zap.png', lightBg: true },
 ];
 
 interface AchievementItem {
@@ -589,7 +591,11 @@ export function AboutPageClient() {
                   key={tool.id}
                   title={tool.name}
                   className={`about-convex relative flex aspect-square items-center justify-center overflow-hidden rounded-xl ${
-                    tool.src ? 'bg-black/40 ring-1 ring-white/15' : 'bg-[#D9D9D9]'
+                    tool.src
+                      ? tool.lightBg
+                        ? 'bg-white/95 ring-1 ring-white/25'
+                        : 'bg-black/40 ring-1 ring-white/15'
+                      : 'bg-[#D9D9D9]'
                   }`}
                 >
                   {tool.src ? (
