@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Box, Camera, Mesh, Plane, Program, Renderer, Texture, Transform } from 'ogl';
 import { ArrowLeft, RotateCcw } from 'lucide-react';
+import { SiteMicroFooter } from '@/components/SiteMicroFooter';
 import type { ShowcaseProject } from '@/lib/projectsData';
 
 // Room dimensions (meters): cozy bedroom matching the reference photo
@@ -490,83 +491,99 @@ export function CubeWalkClient({ projects: _projects }: { projects?: ShowcasePro
         />
       )}
 
-      {/* Top HUD */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-10 flex items-center justify-between px-5 py-5 sm:px-8">
-        <div className="pointer-events-auto flex items-center gap-3">
+      {/* Top minimal navigation */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-5 sm:px-8">
+        <div className="pointer-events-auto flex items-center gap-2">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/60 px-3.5 py-1.5 font-mono text-[11px] tracking-[0.18em] text-white/85 uppercase backdrop-blur-md transition hover:border-white/40 hover:text-white"
+            className="inline-flex items-center gap-1.5 border border-white/20 bg-[#111111]/85 px-3 py-1.5 font-sans text-[10px] tracking-[0.18em] text-white/80 uppercase backdrop-blur-sm transition-colors hover:border-[#D9381E] hover:text-white"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Home
+            <ArrowLeft className="h-3 w-3" />
+            <span>HOME</span>
           </Link>
           <Link
             href="/projects"
-            className="rounded-full border border-white/15 bg-black/60 px-3.5 py-1.5 font-mono text-[11px] tracking-[0.18em] text-white/75 uppercase backdrop-blur-md transition hover:border-white/40 hover:text-white"
+            className="border border-white/20 bg-[#111111]/85 px-3 py-1.5 font-sans text-[10px] tracking-[0.18em] text-white/75 uppercase backdrop-blur-sm transition-colors hover:border-[#D9381E] hover:text-white"
           >
-            /Projects
+            /PROJECTS
           </Link>
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-2.5">
-          <span className="rounded-full border border-white/15 bg-black/60 px-3.5 py-1.5 font-mono text-[11px] tracking-[0.14em] text-white/75 backdrop-blur-md">
-            X:{coords.x} · Z:{coords.z}
-          </span>
-          <button
-            type="button"
-            onClick={resetPose}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-3 py-1.5 font-mono text-[11px] tracking-[0.14em] text-white/85 uppercase backdrop-blur-md transition hover:border-white/40 hover:text-white"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset
-          </button>
-        </div>
+        <span className="border border-white/15 bg-[#111111]/85 px-3 py-1.5 font-sans text-[10px] tracking-[0.18em] text-white/65 uppercase backdrop-blur-sm">
+          X:{coords.x} &middot; Z:{coords.z}
+        </span>
       </header>
 
-      {/* Bottom instructions */}
-      <div className="pointer-events-none fixed bottom-6 left-5 z-10 rounded-full border border-white/15 bg-black/60 px-4 py-2 font-mono text-[11px] tracking-[0.16em] text-white/75 uppercase backdrop-blur-md sm:left-8">
-        {locked
-          ? 'Cursor locked · Move mouse to look · ESC to unlock · WASD to walk'
-          : 'Click room to lock cursor · WASD / Arrows to walk'}
-      </div>
+      {/* Bottom Swiss Editorial HUD (matching /projects) */}
+      <footer className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex flex-col gap-3 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-5 pt-8 pb-4 sm:px-8 sm:pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-xs border-l border-[#D9381E] pl-3">
+            <p className="font-sans text-[10px] tracking-[0.2em] text-[#D9381E] uppercase">
+              01 {'//'} STUDIO ROOM.
+            </p>
+            <p className="mt-0.5 truncate font-sans text-xs text-white/65">
+              {locked ? 'Cursor Locked · First-Person Walk' : 'Spatial Bedroom Archive · 360° View'}
+            </p>
+          </div>
 
-      {/* Touch / Click D-pad */}
-      <div className="fixed right-5 bottom-6 z-10 grid grid-cols-3 gap-1.5 sm:right-8">
-        <div />
-        <button
-          type="button"
-          aria-label="Walk forward"
-          {...bindTouchKey('forward')}
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 bg-black/70 font-mono text-xs text-white/90 backdrop-blur-md active:bg-white active:text-black"
-        >
-          W
-        </button>
-        <div />
-        <button
-          type="button"
-          aria-label="Walk left"
-          {...bindTouchKey('left')}
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 bg-black/70 font-mono text-xs text-white/90 backdrop-blur-md active:bg-white active:text-black"
-        >
-          A
-        </button>
-        <button
-          type="button"
-          aria-label="Walk backward"
-          {...bindTouchKey('backward')}
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 bg-black/70 font-mono text-xs text-white/90 backdrop-blur-md active:bg-white active:text-black"
-        >
-          S
-        </button>
-        <button
-          type="button"
-          aria-label="Walk right"
-          {...bindTouchKey('right')}
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 bg-black/70 font-mono text-xs text-white/90 backdrop-blur-md active:bg-white active:text-black"
-        >
-          D
-        </button>
-      </div>
+          <div className="pointer-events-auto flex items-center gap-2 sm:gap-3">
+            <span className="hidden font-sans text-[10px] tracking-[0.18em] text-white/40 uppercase lg:inline">
+              {locked
+                ? 'MOVE MOUSE TO LOOK · ESC TO UNLOCK · WASD TO WALK'
+                : 'CLICK ROOM TO LOCK CURSOR · WASD TO WALK'}
+            </span>
+
+            <div className="inline-flex items-center border border-white/20 bg-[#111111]/85 backdrop-blur-sm">
+              <button
+                type="button"
+                aria-label="Walk left"
+                {...bindTouchKey('left')}
+                className="px-2.5 py-1.5 font-sans text-[10px] font-bold tracking-wider text-white/80 transition-colors hover:bg-white hover:text-black active:bg-white active:text-black"
+              >
+                A
+              </button>
+              <button
+                type="button"
+                aria-label="Walk forward"
+                {...bindTouchKey('forward')}
+                className="border-x border-white/15 px-2.5 py-1.5 font-sans text-[10px] font-bold tracking-wider text-white/80 transition-colors hover:bg-white hover:text-black active:bg-white active:text-black"
+              >
+                W
+              </button>
+              <button
+                type="button"
+                aria-label="Walk backward"
+                {...bindTouchKey('backward')}
+                className="border-r border-white/15 px-2.5 py-1.5 font-sans text-[10px] font-bold tracking-wider text-white/80 transition-colors hover:bg-white hover:text-black active:bg-white active:text-black"
+              >
+                S
+              </button>
+              <button
+                type="button"
+                aria-label="Walk right"
+                {...bindTouchKey('right')}
+                className="px-2.5 py-1.5 font-sans text-[10px] font-bold tracking-wider text-white/80 transition-colors hover:bg-white hover:text-black active:bg-white active:text-black"
+              >
+                D
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={resetPose}
+              className="inline-flex items-center gap-1.5 border border-white/20 bg-[#111111]/85 px-3 py-1.5 font-sans text-[10px] tracking-[0.18em] text-white/80 uppercase backdrop-blur-sm transition-colors hover:border-[#D9381E] hover:text-white"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span>RESET VIEW</span>
+            </button>
+          </div>
+        </div>
+
+        <SiteMicroFooter
+          variant="dark"
+          className="pointer-events-auto border-t border-white/10 pt-2.5"
+        />
+      </footer>
     </main>
   );
 }
