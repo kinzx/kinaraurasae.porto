@@ -12,11 +12,31 @@ import { TransitionLink } from '@/components/TransitionLink';
 import { SiteMicroFooter } from '@/components/SiteMicroFooter';
 import { INITIAL_PROJECTS, type ShowcaseProject } from '@/lib/projectsData';
 
-const PAN_BOUNDS = { x: 960, y: 620 };
 const ZOOM_BOUNDS = { min: 0.5, max: 1.85 };
 const LERP_FACTOR = 0.08;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const isDynamicImage = (src: string) => src.startsWith('/asset/projects/uploads/') || src.startsWith('http');
+
+interface SpherePoint {
+  x: number;
+  y: number;
+  z: number;
+}
+
+function buildFibonacciSphere(count: number): SpherePoint[] {
+  const points: SpherePoint[] = [];
+  const goldenAngle = Math.PI * (1 + Math.sqrt(5));
+  for (let i = 0; i < count; i++) {
+    const phi = Math.acos(1 - (2 * (i + 0.5)) / Math.max(count, 1));
+    const theta = goldenAngle * i;
+    points.push({
+      x: Math.sin(phi) * Math.cos(theta),
+      y: Math.cos(phi),
+      z: Math.sin(phi) * Math.sin(theta),
+    });
+  }
+  return points;
+}
 
 export function ProjectsPageClient({
   initialProjects = INITIAL_PROJECTS,
@@ -26,6 +46,10 @@ export function ProjectsPageClient({
   const showcaseProjects = useMemo(
     () => (initialProjects.length > 0 ? initialProjects : INITIAL_PROJECTS),
     [initialProjects],
+  );
+  const spherePoints = useMemo(
+    () => buildFibonacciSphere(showcaseProjects.length),
+    [showcaseProjects.length],
   );
   const stageRef = useRef<HTMLElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
@@ -38,10 +62,11 @@ export function ProjectsPageClient({
   const [zoomPercent, setZoomPercent] = useState(100);
 
   const isDraggingRef = useRef(false);
+  const hoveredRef = useRef<number | null>(null);
   const dragDistanceRef = useRef(0);
-  const dragOriginRef = useRef({ clientX: 0, clientY: 0, panX: 0, panY: 0 });
-  const targetRef = useRef({ panX: 0, panY: 0, tiltX: 0, tiltY: 0, zoom: 1 });
-  const currentRef = useRef({ panX: 0, panY: 0, tiltX: 0, tiltY: 0, zoom: 1 });
+  const dragLastRef = useRef({ x: 0, y: 0 });
+  const steerRef = useRef({ vx: 0.0022, vy: 0.0042 });
+  const orbitRef = useRef({ rotX: 0.15, rotY: 0, zoom: 1, targetZoom: 1 });
 
   const activeProject = showcaseProjects[activeIndex];
   const hudProject = hoveredIndex !== null ? showcaseProjects[hoveredIndex] : activeProject;
@@ -52,40 +77,68 @@ export function ProjectsPageClient({
     if (!world) return;
 
     const ctx = gsap.context(() => {
-      showcaseProjects.forEach((project, idx) => {
-        const el = cardRefs.current[idx];
-        if (!el) return;
-        gsap.set(el, { z: project.z });
-      });
-
       gsap.from('.spatial-card', {
         opacity: 0,
-        duration: 0.75,
-        stagger: 0.04,
+        duration: 0.65,
+        stagger: 0.025,
         ease: 'power3.out',
       });
     }, world);
 
     const tick = () => {
-      const target = targetRef.current;
-      const cur = currentRef.current;
+      const state = orbitRef.current;
+      state.zoom += (state.targetZoom - state.zoom) * LERP_FACTOR;
 
-      cur.panX += (target.panX - cur.panX) * LERP_FACTOR;
-      cur.panY += (target.panY - cur.panY) * LERP_FACTOR;
-      cur.tiltX += (target.tiltX - cur.tiltX) * LERP_FACTOR;
-      cur.tiltY += (target.tiltY - cur.tiltY) * LERP_FACTOR;
-      cur.zoom += (target.zoom - cur.zoom) * LERP_FACTOR;
+      if (!isDraggingRef.current && hoveredRef.current === null && !detailOpen) {
+        state.rotX += steerRef.current.vx;
+        state.rotY += steerRef.current.vy;
+      }
 
-      world.style.transform = `translate3d(${cur.panX.toFixed(2)}px, ${cur.panY.toFixed(2)}px, 0) scale(${cur.zoom.toFixed(3)}) rotateX(${cur.tiltX.toFixed(2)}deg) rotateY(${cur.tiltY.toFixed(2)}deg)`;
+      const cosX = Math.cos(state.rotX);
+      const sinX = Math.sin(state.rotX);
+      const cosY = Math.cos(state.rotY);
+      const sinY = Math.sin(state.rotY);
+
+      const minDim = Math.min(window.innerWidth || 1280, window.innerHeight || 720);
+      const radius = Math.max(210, minDim * 0.34) * state.zoom;
+      const focal = 920;
+
+      for (let i = 0; i < spherePoints.length; i++) {
+        const el = cardRefs.current[i];
+        const pt = spherePoints[i];
+        if (!el || !pt) continue;
+
+        // Rotate around Y then X
+        const x1 = pt.x * cosY - pt.z * sinY;
+        const z1 = pt.x * sinY + pt.z * cosY;
+        const y2 = pt.y * cosX - z1 * sinX;
+        const z2 = pt.y * sinX + z1 * cosX;
+
+        const rx = x1 * radius;
+        const ry = y2 * radius;
+        const rz = z2 * radius;
+
+        const persp = focal / Math.max(180, focal - rz);
+        const sx = rx * persp;
+        const sy = ry * persp;
+        const depthNorm = (z2 + 1) * 0.5;
+        const isHovered = hoveredRef.current === i;
+        const scale = (0.42 + 0.62 * depthNorm) * state.zoom * (isHovered ? 1.12 : 1);
+
+        el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        el.style.opacity = isHovered ? '1' : (0.24 + 0.76 * depthNorm).toFixed(3);
+        el.style.zIndex = String(isHovered ? 1200 : Math.round(depthNorm * 1000));
+      }
     };
 
+    tick();
     gsap.ticker.add(tick);
 
     return () => {
       gsap.ticker.remove(tick);
       ctx.revert();
     };
-  }, [showcaseProjects]);
+  }, [detailOpen, spherePoints]);
 
   useEffect(() => {
     const handlePointerMove = (e: PointerEvent) => {
@@ -94,26 +147,19 @@ export function ProjectsPageClient({
       const normX = e.clientX / w - 0.5;
       const normY = e.clientY / h - 0.5;
 
-      // Subtle camera parallax tilt (±8deg X, ±10deg Y)
-      targetRef.current.tiltX = -normY * 16;
-      targetRef.current.tiltY = normX * 20;
+      // Steer sphere orbit speed & direction with cursor position
+      steerRef.current.vy = normX * 0.016;
+      steerRef.current.vx = -normY * 0.012;
 
       if (!isDraggingRef.current) return;
 
-      const dx = e.clientX - dragOriginRef.current.clientX;
-      const dy = e.clientY - dragOriginRef.current.clientY;
-      dragDistanceRef.current = Math.max(dragDistanceRef.current, Math.hypot(dx, dy));
+      const dx = e.clientX - dragLastRef.current.x;
+      const dy = e.clientY - dragLastRef.current.y;
+      dragLastRef.current = { x: e.clientX, y: e.clientY };
+      dragDistanceRef.current += Math.hypot(dx, dy);
 
-      targetRef.current.panX = clamp(
-        dragOriginRef.current.panX + dx,
-        -PAN_BOUNDS.x,
-        PAN_BOUNDS.x,
-      );
-      targetRef.current.panY = clamp(
-        dragOriginRef.current.panY + dy,
-        -PAN_BOUNDS.y,
-        PAN_BOUNDS.y,
-      );
+      orbitRef.current.rotY += dx * 0.0055;
+      orbitRef.current.rotX -= dy * 0.0055;
     };
 
     const handlePointerUp = () => {
@@ -145,61 +191,29 @@ export function ProjectsPageClient({
     if (detailOpen || e.button !== 0) return;
     isDraggingRef.current = true;
     dragDistanceRef.current = 0;
-    dragOriginRef.current = {
-      clientX: e.clientX,
-      clientY: e.clientY,
-      panX: targetRef.current.panX,
-      panY: targetRef.current.panY,
-    };
+    dragLastRef.current = { x: e.clientX, y: e.clientY };
     setIsDragging(true);
   };
 
   const applyZoom = (nextZoom: number) => {
     const clamped = clamp(nextZoom, ZOOM_BOUNDS.min, ZOOM_BOUNDS.max);
-    targetRef.current.zoom = clamped;
+    orbitRef.current.targetZoom = clamped;
     setZoomPercent(Math.round(clamped * 100));
   };
 
   const handleStageWheel = (e: React.WheelEvent<HTMLElement>) => {
     if (detailOpen) return;
-    if (e.ctrlKey || e.metaKey) {
-      applyZoom(targetRef.current.zoom - e.deltaY * 0.002);
-      return;
-    }
-    targetRef.current.panX = clamp(
-      targetRef.current.panX - e.deltaX * 0.6,
-      -PAN_BOUNDS.x,
-      PAN_BOUNDS.x,
-    );
-    targetRef.current.panY = clamp(
-      targetRef.current.panY - e.deltaY * 0.6,
-      -PAN_BOUNDS.y,
-      PAN_BOUNDS.y,
-    );
+    applyZoom(orbitRef.current.targetZoom - e.deltaY * 0.0012);
   };
 
-  const handleCardEnter = (idx: number, baseZ: number) => {
+  const handleCardEnter = (idx: number) => {
+    hoveredRef.current = idx;
     setHoveredIndex(idx);
-    const el = cardRefs.current[idx];
-    if (!el) return;
-    gsap.to(el, {
-      z: baseZ + 40,
-      duration: 0.4,
-      ease: 'power3.out',
-      overwrite: 'auto',
-    });
   };
 
-  const handleCardLeave = (idx: number, baseZ: number) => {
+  const handleCardLeave = (idx: number) => {
+    if (hoveredRef.current === idx) hoveredRef.current = null;
     setHoveredIndex((prev) => (prev === idx ? null : prev));
-    const el = cardRefs.current[idx];
-    if (!el) return;
-    gsap.to(el, {
-      z: baseZ,
-      duration: 0.45,
-      ease: 'power3.out',
-      overwrite: 'auto',
-    });
   };
 
   const handleCardClick = (idx: number) => {
@@ -209,8 +223,9 @@ export function ProjectsPageClient({
   };
 
   const handleResetView = () => {
-    targetRef.current.panX = 0;
-    targetRef.current.panY = 0;
+    orbitRef.current.rotX = 0.15;
+    orbitRef.current.rotY = 0;
+    steerRef.current = { vx: 0.0022, vy: 0.0042 };
     applyZoom(1);
   };
 
@@ -264,15 +279,14 @@ export function ProjectsPageClient({
       {/* Top center Swiss editorial HUD */}
       <div className="pointer-events-none fixed top-6 left-1/2 z-30 -translate-x-1/2 text-center">
         <p className="font-sans text-[10px] tracking-[0.26em] text-white/50 uppercase">
-          SELECTED WORKS {'//'} 3D SPATIAL ARCHIVE
+          SELECTED WORKS {'//'} 3D ICON CLOUD
         </p>
       </div>
 
-      {/* 3D Spatial World */}
+      {/* 3D Interactive Sphere Cloud */}
       <div
         ref={worldRef}
-        style={{ transformStyle: 'preserve-3d' }}
-        className="spatial-world pointer-events-none relative z-10 flex h-full w-full items-center justify-center will-change-transform"
+        className="spatial-world pointer-events-none relative z-10 flex h-full w-full items-center justify-center"
       >
         {showcaseProjects.map((project, idx) => {
           const indexLabel = `${String(idx + 1).padStart(2, '0')} // ${project.title}`;
@@ -285,18 +299,11 @@ export function ProjectsPageClient({
                 cardRefs.current[idx] = el;
               }}
               type="button"
-              onMouseEnter={() => handleCardEnter(idx, project.z)}
-              onMouseLeave={() => handleCardLeave(idx, project.z)}
+              onMouseEnter={() => handleCardEnter(idx)}
+              onMouseLeave={() => handleCardLeave(idx)}
               onClick={() => handleCardClick(idx)}
               aria-label={`Open detail for ${project.title}`}
-              style={{
-                left: `calc(50% + ${project.x}px)`,
-                top: `calc(50% + ${project.y}px)`,
-                translate: '-50% -50%',
-                transform: `translateZ(${project.z}px)`,
-                transformStyle: 'preserve-3d',
-              }}
-              className={`spatial-card group pointer-events-auto absolute border bg-[#111111] text-left transition-[border-color,box-shadow] duration-300 ${project.sizeClass} ${
+              className={`spatial-card group pointer-events-auto absolute h-[140px] w-[112px] border bg-[#111111] text-left transition-[border-color,box-shadow] duration-200 sm:h-[168px] sm:w-[134px] ${
                 isHovered
                   ? 'border-[#D9381E] shadow-[0_32px_80px_rgba(0,0,0,0.85)]'
                   : 'border-white/20 shadow-[0_18px_45px_rgba(0,0,0,0.6)] hover:border-white/60'
@@ -344,12 +351,12 @@ export function ProjectsPageClient({
 
           <div className="pointer-events-auto flex items-center gap-2 pr-20 sm:gap-3 sm:pr-24">
             <span className="hidden font-sans text-[10px] tracking-[0.18em] text-white/40 uppercase lg:inline">
-              DRAG TO PAN &middot; CLICK CARD TO INSPECT
+              MOVE OR DRAG TO ORBIT &middot; CLICK CARD TO INSPECT
             </span>
             <div className="inline-flex items-center border border-white/20 bg-[#111111]/85 backdrop-blur-sm">
               <button
                 type="button"
-                onClick={() => applyZoom(targetRef.current.zoom - 0.2)}
+                onClick={() => applyZoom(orbitRef.current.targetZoom - 0.2)}
                 aria-label="Zoom out"
                 className="px-2.5 py-1.5 text-white/80 transition-colors hover:bg-white hover:text-black"
               >
@@ -360,7 +367,7 @@ export function ProjectsPageClient({
               </span>
               <button
                 type="button"
-                onClick={() => applyZoom(targetRef.current.zoom + 0.2)}
+                onClick={() => applyZoom(orbitRef.current.targetZoom + 0.2)}
                 aria-label="Zoom in"
                 className="px-2.5 py-1.5 text-white/80 transition-colors hover:bg-white hover:text-black"
               >
