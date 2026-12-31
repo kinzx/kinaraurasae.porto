@@ -104,6 +104,99 @@ const achievements: AchievementItem[] = [
   },
 ];
 
+function CollabZoomSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const zoomWrapRef = useRef<HTMLDivElement>(null);
+  const row1Ref = useRef<HTMLDivElement>(null);
+  const row2Ref = useRef<HTMLDivElement>(null);
+  const whiteOverlayRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const zoomWrap = zoomWrapRef.current;
+    const row1 = row1Ref.current;
+    const row2 = row2Ref.current;
+    const whiteOverlay = whiteOverlayRef.current;
+    if (
+      !section ||
+      !zoomWrap ||
+      !row1 ||
+      !row2 ||
+      !whiteOverlay ||
+      typeof window.matchMedia !== 'function' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    const ctx = gsap.context(() => {
+      gsap.set(zoomWrap, { scale: 0.11, y: 0 });
+      gsap.set(row2, { xPercent: -15 });
+      gsap.set(whiteOverlay, { opacity: 0 });
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: '+=150%',
+          pin: true,
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      tl.to(row1, { xPercent: -15, ease: 'none', duration: 0.6 }, 0)
+        .to(row2, { xPercent: 0, ease: 'none', duration: 0.6 }, 0)
+        .to(zoomWrap, { scale: 1.15, ease: 'power1.out', duration: 0.55 }, 0.05)
+        .to(zoomWrap, { scale: 6.5, ease: 'power2.in', duration: 0.32 }, 0.6)
+        .to(whiteOverlay, { opacity: 1, ease: 'power1.in', duration: 0.28 }, 0.64)
+        .to({}, { duration: 0.08 }, 0.92);
+    }, section);
+
+    return () => ctx.revert();
+  }, []);
+
+  // Rasterize at 5x size (36vw) and start at scale(0.2) centered at 50% 50%
+  const repeatedText = Array.from({ length: 6 }, (_, i) => (
+    <span
+      key={i}
+      className="inline-block pr-[36vw] font-sans text-[36vw] leading-[0.95] font-black tracking-[-0.035em] uppercase sm:pr-[32vw] sm:text-[32vw]"
+    >
+      AVAILABLE FOR COLLAB
+    </span>
+  ));
+
+  return (
+    <section
+      ref={sectionRef}
+      aria-label="Available for collaboration"
+      className="relative flex h-screen w-full flex-col items-center justify-center overflow-hidden"
+    >
+      <div
+        ref={zoomWrapRef}
+        style={{ transformOrigin: '50% 50%' }}
+        className="relative z-10 flex w-max flex-col gap-[5vw] whitespace-nowrap select-none"
+      >
+        <div ref={row1Ref} className="flex w-max items-center">
+          {repeatedText}
+        </div>
+        <div ref={row2Ref} className="flex w-max items-center">
+          {repeatedText}
+        </div>
+      </div>
+
+      {/* Full white reveal completing before unpinning into #about-achievement */}
+      <div
+        ref={whiteOverlayRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-20 bg-white opacity-0"
+      />
+    </section>
+  );
+}
+
 export function AboutPageClient() {
   const rootRef = useRef<HTMLElement>(null);
   const heroPortraitSlotRef = useRef<HTMLSpanElement>(null);
@@ -615,6 +708,9 @@ export function AboutPageClient() {
           </BulgeContainer>
         </section>
       </div>
+
+      {/* Scroll-driven collab marquee + zoom-through transition to Achievements */}
+      <CollabZoomSection />
 
       {/* Achievement-r white editorial section */}
       <section
